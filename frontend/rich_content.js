@@ -5,12 +5,12 @@
 (function(){
 "use strict";
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const MATH=/(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\]|\$[^$\n]+\$)/g;
+const MATH=/(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]+\$)/g;
 function inline(s){
  return String(s).split(MATH).map((part,i)=>{
   if(i%2){
    const d=part.startsWith("$$")||part.startsWith("\\[");
-   const latex=part.slice(d?2:1,d?-2:(part.startsWith("\\(")?-2:-1));
+   const latex=part.slice(d||part.startsWith("\\(")?2:1,d||part.startsWith("\\(")?-2:-1);
    return '<span class="math-source" data-latex="'+esc(latex)+'" data-display="'+d+'">'+esc(part)+'</span>';
   }
   return esc(part).replace(/\x60([^\x60]+)\x60/g,"<code>$1</code>")
