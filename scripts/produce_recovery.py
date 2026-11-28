@@ -3,6 +3,7 @@ import json
 
 from confluent_kafka import Producer
 from app import config
+from app.kafka_security import kafka_client_config
 
 payload = {
     "id": "recovery-didatico-02",
@@ -22,7 +23,7 @@ payload = {
     "source_pdf": "EXEMPLO_FICTICIO_NAO_E_PROVA_OFICIAL.pdf",
     "source_pages": [1],
 }
-producer = Producer({"bootstrap.servers": config.KAFKA_BOOTSTRAP_SERVERS, "acks": "all"})
+producer = Producer(kafka_client_config({"acks": "all"}))
 failed = []
 
 

@@ -13,6 +13,7 @@ from elasticsearch import Elasticsearch
 from pydantic import ValidationError
 
 from app import config
+from app.kafka_security import kafka_client_config
 from app.search import get_redis
 from redis.exceptions import RedisError
 from app.schema import Question
@@ -57,13 +58,12 @@ def send_dead_letter(producer: Producer, raw: bytes, reason: str):
 def main():
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
-    consumer = Consumer({
-        "bootstrap.servers": config.KAFKA_BOOTSTRAP_SERVERS,
+    consumer = Consumer(kafka_client_config({
         "group.id": config.KAFKA_GROUP_ID,
         "auto.offset.reset": "earliest",
         "enable.auto.commit": False,
-    })
-    producer = Producer({"bootstrap.servers": config.KAFKA_BOOTSTRAP_SERVERS, "acks": "all"})
+    }))
+    producer = Producer(kafka_client_config({"acks": "all"}))
     es = Elasticsearch(config.ELASTICSEARCH_URL, request_timeout=30)
     consumer.subscribe([config.KAFKA_TOPIC])
     try:
