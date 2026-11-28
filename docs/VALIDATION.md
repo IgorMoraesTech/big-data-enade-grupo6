@@ -35,6 +35,16 @@ O workflow Docker E2E executa o mesmo script. A saída `status: passed` demonstr
 
 `year` é um inteiro, e não uma data, porque o contrato guarda apenas o ano do exame; criar um campo `date` artificial não acrescentaria informação. A topologia 1 shard/0 réplicas minimiza recursos do protótipo, mas não oferece alta disponibilidade.
 
+### Comprovação das agregações da API (issue #15)
+
+Com Elasticsearch ativo, executar:
+
+```bash
+docker compose run --rm api python -m scripts.smoke_stats_aggregations
+```
+
+O teste integra os **endpoints reais FastAPI** `GET /api/stats/courses` e `GET /api/stats/competencies` a um **índice Elasticsearch temporário**, populado com **6 documentos fictícios** que variam curso, ano e competências múltiplas. Compara a distribuição por curso e o histograma por competência/ano com o conjunto de documentos conhecido e com contagens independentes retornadas pelo Elasticsearch via `count`. Inclui uma questão sem competências, que não deve aparecer nos buckets de competências. O índice de teste é removido ao final; não altera o acervo oficial e não atribui métricas ao ENADE real. O Docker E2E executa o mesmo teste.
+
 ## Passo 3 — idempotência e falha
 - Publicar o mesmo JSON duas vezes e verificar `_count` do índice.
 - Interromper indexador, produzir novas mensagens, reiniciar e medir progresso.
