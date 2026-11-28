@@ -21,6 +21,20 @@ curl "http://localhost:8000/api/questions?q=etica"
 Verificar `total`, `cache_hit` (false/true) e o índice no Elasticsearch.
 O exemplo é **fictício** e apenas valida integração.
 
+### Verificação reproduzível de mapping e analisador PT-BR (issue #13)
+
+Com o Elasticsearch pronto, execute:
+
+```bash
+docker compose run --rm api python -m scripts.smoke_elastic_analysis
+```
+
+O script cria um **índice descartável** com o mapping real de `scripts/create_index.py`, testa a resposta de `_analyze` para `ÉTICA`/`etica` e `profissional`/`profissionais`, indexa **um documento sintético** e consulta `moral` e `ética` para testar o sinônimo configurado. Também verifica `statement:text`, `course:keyword`, `year:integer`, um shard e zero réplicas. O índice temporário é removido em `finally` sem alterar o acervo ENADE.
+
+O workflow Docker E2E executa o mesmo script. A saída `status: passed` demonstra somente o comportamento de análise observado em um Elasticsearch real da configuração de laboratório. **Não é validação de extração PDF, avaliação de corpus oficial nem métrica de qualidade da recuperação**.
+
+`year` é um inteiro, e não uma data, porque o contrato guarda apenas o ano do exame; criar um campo `date` artificial não acrescentaria informação. A topologia 1 shard/0 réplicas minimiza recursos do protótipo, mas não oferece alta disponibilidade.
+
 ## Passo 3 — idempotência e falha
 - Publicar o mesmo JSON duas vezes e verificar `_count` do índice.
 - Interromper indexador, produzir novas mensagens, reiniciar e medir progresso.
