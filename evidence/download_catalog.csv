@@ -1,4 +1,4 @@
-ano,curso,area,tipo_documento,formato,url_origem,nome_arquivo,sha256,tamanho_bytes,metodo_obtencao,data_registro_utc,,
+ano,curso,area,tipo_documento,formato,url_origem,nome_arquivo,sha256,tamanho_bytes,metodo_obtencao,data_registro_utc,modalidade,caderno
 2023,Enfermagem,Saúde,diretriz,pdf,https://riep.inep.gov.br/bitstreams/d90b8028-359e-4c3d-949a-4f3defbe4fbf/download,diretriz_enfermagem.pdf,d5ad0d976e310bec9713d4b1bf8257f818936f96e2e1d2e9a3b31bbe98df2b31,149569,reutilizado_local_sem_comprovacao_de_origem,2026-11-28T19:58:05.221015+00:00,,
 2023,Enfermagem,Saúde,gabarito,pdf,https://riep.inep.gov.br/bitstreams/5316f852-1dd4-45ef-8e1b-2d9a47429b10/download,2023_GB_enfermagem.pdf,74a39b14cc72ee9456da68849b37071018ae14a50d1e6b444b076dc1e1f43793,177471,reutilizado_local_sem_comprovacao_de_origem,2026-11-28T19:58:05.219267+00:00,,
 2023,Enfermagem,Saúde,padrao_resposta,pdf,https://riep.inep.gov.br/bitstreams/f7b687b4-2997-4a72-b8a2-82bd476e0dac/download,2023_enfermagem.pdf,619a4ce88569cd451e45b486b9148ece49af424a4485e7a67de71e443e5f573f,375603,reutilizado_local_sem_comprovacao_de_origem,2026-11-28T19:58:05.220377+00:00,,
