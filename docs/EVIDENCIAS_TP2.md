@@ -35,17 +35,43 @@
 | Cache e carrinho Redis, exportações | Implementados | CI e teste manual de uso |
 | LDAP, perfis e rotas 403 | Implementados no backend de laboratório | CI 401/403/200; interface de login também integrada; falta segurança de produção |
 | Kerberos entre serviços | **Não implementado** | Não alegar conformidade |
-| Inventário de acervo oficial | **Integrado no PR #43**, ajustado no PR #44 | 8 entradas, Enfermagem e Fisioterapia de 2023; 5 PDFs reportados no ambiente do colaborador, fora do Git |
+| Inventário de acervo oficial | **Integrado no PR #43**, URLs corrigidas no PR #44 | 8 entradas: Enfermagem e Fisioterapia de 2023; 8 links disponíveis e 8 PDFs baixados na execução local de 28/11/2026. Arquivos permanecem fora do Git |
 | Questões reais em JSONL | **Integradas no PR #43** | 2 questões em `sample/real_questions.jsonl`; busca, filtros e ocultação de respostas confirmados pelo PR #45 no CI |
 | Extração de PDF em escala | Heurística experimental | Colunas e mídia complexa não resolvidas |
-| Avaliação de qualidade de 50 questões | **Pendente** | Necessário medir campos e erros |
+| Avaliação de qualidade de 50 questões | **Pendente** | Necessário revisar manualmente amostra mínima de 50 questões e mensurar campos e erros |
 | Kafka lag e vazão docs/s | **Medição inicial integrada no PR #47** | CI: 80 mensagens sintéticas, lag 80→0 e 12,634 docs/s na recuperação; falta medição com corpus oficial e repetições |
 | Relatório SBC e vídeo | Em produção | PDF de até 12 páginas e vídeo de até 5 minutos ainda não concluídos |
 
 ## Ações de fechamento
 
-1. Acervo: preservar a autoria do Álvaro no [PR #43](https://github.com/IgorMoraesTech/big-data-enade-grupo6/pull/43); URLs oficiais corrigidas no [PR #44](https://github.com/IgorMoraesTech/big-data-enade-grupo6/pull/44). Ampliar extração e avaliar 50 questões separadamente.
-2. Busca real: o CI do [PR #45](https://github.com/IgorMoraesTech/big-data-enade-grupo6/pull/45) já demonstrou Kafka→Elasticsearch para duas questões. Para reproduzir localmente após `git pull origin main` e os serviços Docker iniciarem, executar `docker compose run --rm api python -m scripts.produce sample/real_questions.jsonl`, aguardar o indexador e pesquisar `ética` na interface.
-3. Engenharia: ensaio inicial de lag e vazão sintética concluído no [PR #47](https://github.com/IgorMoraesTech/big-data-enade-grupo6/pull/47). Repetir com múltiplos tamanhos de lote e dados oficiais quando disponíveis, sem apresentar o resultado de laboratório como capacidade máxima.
-4. Segurança: registrar claramente Kerberos pendente; não tratar LDAP como substituto.
-5. Coordenação: preencher autoria/divisão de tarefas e declaração de IA; converter rascunho em PDF SBC, revisar e gravar vídeo final.
+1. **Acervo:** preservar a autoria do Álvaro no [PR #43](https://github.com/IgorMoraesTech/big-data-enade-grupo6/pull/43); URLs oficiais corrigidas no [PR #44](https://github.com/IgorMoraesTech/big-data-enade-grupo6/pull/44). O inventário local foi complementado e verificado em 28/11/2026: 8 documentos identificados, 8 links disponíveis e 8 PDFs baixados. A cobertura continua restrita a Enfermagem e Fisioterapia, edição de 2023. Ampliar extração e avaliar 50 questões separadamente.
+2. **Busca real:** o CI do [PR #45](https://github.com/IgorMoraesTech/big-data-enade-grupo6/pull/45) já demonstrou Kafka→Elasticsearch para duas questões. Para reproduzir localmente após `git pull origin main` e os serviços Docker iniciarem, executar `docker compose run --rm api python -m scripts.produce sample/real_questions.jsonl`, aguardar o indexador e pesquisar `ética` na interface.
+3. **Engenharia:** ensaio inicial de lag e vazão sintética concluído no [PR #47](https://github.com/IgorMoraesTech/big-data-enade-grupo6/pull/47). Repetir com múltiplos tamanhos de lote e dados oficiais quando disponíveis, sem apresentar o resultado de laboratório como capacidade máxima.
+4. **Segurança:** registrar claramente Kerberos pendente; não tratar LDAP como substituto.
+5. **Coordenação:** preencher autoria/divisão de tarefas e declaração de IA; converter rascunho em PDF SBC, revisar e gravar vídeo final.
+
+## Complemento da issue TP2-04 — Inventário, disponibilidade e processamento
+
+**Execução local registrada: 28/11/2026.** O inventário existente foi complementado, sem recriar o manifesto do zero. O recorte contempla Enfermagem e Fisioterapia, edição de 2023, com quatro tipos documentais por curso: prova, gabarito, padrão de resposta e diretriz.
+
+### Documentos inventariados
+
+| Curso | Tipo documental | Arquivo local |
+|---|---|---|
+| Enfermagem | Prova | `2023_PV_enfermagem.pdf` |
+| Enfermagem | Gabarito | `2023_GB_enfermagem.pdf` |
+| Enfermagem | Padrão de resposta | `2023_enfermagem.pdf` |
+| Enfermagem | Diretriz | `diretriz_enfermagem.pdf` |
+| Fisioterapia | Prova | `2023_PV_fisioterapia.pdf` |
+| Fisioterapia | Gabarito | `2023_GB_fisioterapia.pdf` |
+| Fisioterapia | Padrão de resposta | `2023_fisioterapia.pdf` |
+| Fisioterapia | Diretriz | `diretriz_fisioterapia.pdf` |
+
+A identificação dos documentos foi registrada em `data/manifest.csv`, com ano, curso, área, tipo documental, formato, URL oficial, nome do arquivo e estados do link e do arquivo local.
+
+### Verificação dos links e arquivos locais
+
+**Comando executado na raiz do repositório:**
+
+```bash
+python -m scripts.inventory_enade --check-links
