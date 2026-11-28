@@ -1,0 +1,47 @@
+name: Compilar artigo SBC
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/artigo_sbc_tp2.tex"
+      - ".github/workflows/sbc-article.yml"
+  workflow_dispatch:
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar ferramentas LaTeX
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-lang-portuguese poppler-utils curl
+      - name: Obter estilo SBC de fonte institucional
+        run: |
+          curl -fLSs --retry 3 --connect-timeout 20 \
+            https://www.sbgames.org/arquivos/Template_SBC/template-latex/sbc-template.sty \
+            -o docs/sbc-template.sty
+          test -s docs/sbc-template.sty
+      - name: Compilar e verificar limite de 12 páginas
+        run: |
+          cd docs
+          pdflatex -interaction=nonstopmode -halt-on-error artigo_sbc_tp2.tex
+          pdflatex -interaction=nonstopmode -halt-on-error artigo_sbc_tp2.tex
+          pdfinfo artigo_sbc_tp2.pdf | tee sbc_pdfinfo.txt
+          pages=$(pdfinfo artigo_sbc_tp2.pdf | awk '/^Pages:/ {print $2}')
+          test -n "$pages"
+          echo "Páginas do artigo SBC: $pages"
+          test "$pages" -le 12
+      - name: Anexar PDF compilado e metadados
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: artigo-sbc-tp2-preview
+          path: |
+            docs/artigo_sbc_tp2.pdf
+            docs/sbc_pdfinfo.txt
+          retention-days: 7
