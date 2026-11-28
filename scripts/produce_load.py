@@ -10,6 +10,7 @@ import time
 from confluent_kafka import Producer
 
 from app import config
+from app.kafka_security import kafka_client_config
 from app.schema import Question
 
 
@@ -24,10 +25,7 @@ def publish(count: int, prefix: str) -> dict:
         else:
             delivered += 1
 
-    producer = Producer({
-        "bootstrap.servers": config.KAFKA_BOOTSTRAP_SERVERS,
-        "acks": "all",
-    })
+    producer = Producer(kafka_client_config({"acks": "all"}))
     started = time.perf_counter()
     for i in range(count):
         doc = Question(
