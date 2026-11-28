@@ -34,6 +34,14 @@
     .secondary{background:#4a627c}
     .role-panel button{margin-right:.4rem;margin-bottom:.35rem}
     mark{background:#ffe5a0}a{color:#1265a7;word-break:break-word}
+    .rich-text{line-height:1.6;overflow-wrap:anywhere}
+    .rich-text p{margin:.55rem 0}.rich-text pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f8fc;border:1px solid #dae5ef;padding:.7rem;border-radius:6px}
+    .rich-table{overflow-x:auto;margin:.6rem 0}.rich-table table{border-collapse:collapse;width:100%;font-size:.9rem}
+    .rich-table th,.rich-table td{border:1px solid #d5e0ea;padding:.45rem;text-align:left}
+    .math-source math{font-size:1.13em}.math-display{display:block;margin:.6rem 0;overflow-x:auto}
+    .mermaid-source{max-width:100%;overflow-x:auto;border:1px solid #e1e8f0;padding:.5rem;border-radius:6px}
+    .question-context{border-left:3px solid #c2cedb;padding-left:.7rem;margin:.6rem 0}
+    .search-snippet{font-size:.85rem;color:#576579;background:#f5f8fc;border-radius:6px;padding:.45rem .65rem}
     .site-header{padding:0 max(1rem,calc((100% - 1050px)/2));box-shadow:0 4px 20px #14263a20}
     .header-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:88px}
     .brand-kicker{display:block;font-size:.68rem;font-weight:700;letter-spacing:.12em;color:#a9c8e5;text-transform:uppercase}
@@ -162,6 +170,7 @@
     </main>
   </div>
 </div>
+<script src="/assets/rich_content.js"></script>
 <script>
   const fields = ["year","course","area","section","questionType","competency"];
   const $ = id => document.getElementById(id);
@@ -177,11 +186,20 @@
     const source = item.source_pdf && /^https:\/\//.test(item.source_pdf)
       ? '<a href="'+esc(item.source_pdf)+'" target="_blank" rel="noopener noreferrer">PDF original</a>'
       : '<span class="muted">Fonte demonstrativa / não vinculada</span>';
-    const alternatives = Object.entries(item.alternatives||{}).map(([k,v])=>'<li><strong>'+esc(k)+'</strong> — '+esc(v)+'</li>').join("");
+    const rich = value => window.EnadeRich ? window.EnadeRich.render(value) : '<p>'+esc(value)+'</p>';
+    const context = item.context
+      ? '<div class="question-context"><strong>Texto-base</strong><div class="rich-text">'+rich(item.context)+'</div></div>'
+      : '';
+    const fragments=[...(item.highlights?.context||[]),...(item.highlights?.statement||[])];
+    const snippet=fragments.length
+      ? '<div class="search-snippet"><strong>Trecho encontrado:</strong> '+highlighted('',fragments)+'</div>'
+      : '';
+    const alternatives=Object.entries(item.alternatives||{}).map(([k,v])=>
+      '<li><strong>'+esc(k)+'</strong> — <span class="rich-text">'+rich(v)+'</span></li>').join("");
     return '<article class="question"><span class="tag">'+esc(item.year)+'</span><span class="tag">'+esc(item.section)+'</span><span class="tag">'+esc(item.course)+'</span>'
       +'<h3>Questão '+esc(item.number)+' — '+esc(item.question_type)+'</h3>'
-      +'<p>'+highlighted(item.statement,item.highlights?.statement)+'</p>'
-      +(alternatives ? '<ol style="list-style:none;padding:0">'+alternatives+'</ol>':'')
+      +context+'<div class="rich-text">'+rich(item.statement)+'</div>'+snippet
+      +(alternatives?'<ol style="list-style:none;padding:0">'+alternatives+'</ol>':'')
       +'<small>'+source+' · Página(s): '+esc((item.source_pages||[]).join(", "))+'</small>'
       +'<p><button type="button" data-add="'+esc(item.id)+'">Adicionar à seleção</button></p></article>';
   }
@@ -200,6 +218,7 @@
       const data=await response.json();
       pages=Math.max(1,Math.ceil(data.total/data.page_size));
       $("results").innerHTML=(data.items||[]).map(render).join("");
+      if(window.EnadeRich) window.EnadeRich.hydrate($("results"));
       $("status").textContent=data.total+" questão(ões) encontrada(s). "+(data.cache_hit?"Resposta do cache Redis.":"Consulta sem cache.");
       $("paging").textContent="Página "+page+" de "+pages;
       $("prev").disabled=page<=1;
