@@ -35,6 +35,16 @@ def main():
         assert "/api/auth/me" in front.text
         assert "/api/professor/stats/courses" in front.text
         assert "Kerberos ainda não implementado" in front.text
+        # Carrinho publico pode ser exportado sem gabaritos; exportacoes privadas sao protegidas.
+        assert client.post(BASE + "/api/questions/sample-didatico-01/cart").status_code == 201
+        protected_json = BASE + "/api/professor/cart/export.json"
+        protected_pdf = BASE + "/api/professor/cart/export.pdf"
+        assert client.get(protected_json).status_code == 401
+        assert client.get(protected_pdf).status_code == 401
+        public_json = client.get(BASE + "/api/cart/export.json")
+        assert public_json.status_code == 200
+        assert "answer" not in public_json.json()["questions"][0]
+        assert client.get(BASE + "/api/cart/export.pdf").content.startswith(b"%PDF-")
         assert client.get(BASE + "/api/professor/questions/sample-didatico-01/answer").status_code == 401
         invalid = login_retry(client, "estudante", "senha-errada")
         assert invalid.status_code == 401, f"Credencial inválida: {invalid.status_code} {invalid.text}"
@@ -44,6 +54,8 @@ def main():
         assert client.get(BASE + "/api/auth/me").json()["role"] == "estudante"
         assert client.get(BASE + "/api/professor/questions/sample-didatico-01/answer").status_code == 403
         assert client.get(BASE + "/api/professor/stats/courses").status_code == 403
+        assert client.get(protected_json).status_code == 403
+        assert client.get(protected_pdf).status_code == 403
         assert client.post(BASE + "/api/auth/logout").status_code == 200
         assert client.get(BASE + "/api/auth/me").status_code == 401
         teacher = login_retry(client, "professor", "demo123")
@@ -53,6 +65,15 @@ def main():
         assert answer.status_code == 200, f"LDAP professor answer: {answer.status_code} {answer.text}"
         assert "answer" in answer.json()
         assert client.get(BASE + "/api/professor/stats/courses").status_code == 200
+        professor_json = client.get(protected_json)
+        assert professor_json.status_code == 200, professor_json.text
+        assert professor_json.headers["cache-control"] == "no-store"
+        assert "answer" in professor_json.json()["questions"][0]
+        professor_pdf = client.get(protected_pdf)
+        assert professor_pdf.status_code == 200
+        assert professor_pdf.content.startswith(b"%PDF-")
+        assert professor_pdf.headers["cache-control"] == "no-store"
+        assert "answer" not in client.get(BASE + "/api/cart/export.json").json()["questions"][0]
         print("LDAP OpenLDAP REAL + interface de login: login + 401/403 + professor: OK")
 
 
