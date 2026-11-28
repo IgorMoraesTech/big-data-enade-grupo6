@@ -19,7 +19,7 @@ jobs:
           sudo apt-get update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             texlive-latex-base texlive-latex-recommended texlive-latex-extra \
-            texlive-lang-portuguese poppler-utils curl
+            texlive-lang-portuguese texlive-fonts-recommended poppler-utils curl
       - name: Obter estilo SBC de fonte institucional
         run: |
           curl -fLSs --retry 3 --connect-timeout 20 \
