@@ -1,9 +1,9 @@
 ano,curso,area,tipo_documento,formato,url_oficial,nome_arquivo,status_link,status_local
-2023,Enfermagem,Saúde,prova,pdf,https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_enfermagem.pdf,2023_PV_enfermagem.pdf,disponivel,baixado
-2023,Enfermagem,Saúde,gabarito,pdf,https://download.inep.gov.br/enade/provas_e_gabaritos/2023_GB_enfermagem.pdf,2023_GB_enfermagem.pdf,disponivel,baixado
-2023,Enfermagem,Saúde,padrao_resposta,pdf,https://riep.inep.gov.br/bitstreams/f7b687b4-2997-4a72-b8a2-82bd476e0dac/download,2023_enfermagem.pdf,disponivel,nao_baixado
-2023,Enfermagem,Saúde,diretriz,html,https://www.in.gov.br/web/dou/-/portaria-n-275-de-26-de-junho-de-2023-492247182,portaria_275_2023_enfermagem.html,disponivel,nao_baixado
-2023,Fisioterapia,Saúde,prova,pdf,https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_fisioterapia.pdf,2023_PV_fisioterapia.pdf,disponivel,baixado
-2023,Fisioterapia,Saúde,gabarito,pdf,https://download.inep.gov.br/enade/provas_e_gabaritos/2023_GB_fisioterapia.pdf,2023_GB_fisioterapia.pdf,disponivel,baixado
+2023,Enfermagem,Saúde,prova,pdf,https://riep.inep.gov.br/bitstreams/c54c9655-3ffe-4b4d-a5cc-dc02785b7af5/download,2023_PV_enfermagem.pdf,disponivel,baixado
+2023,Enfermagem,Saúde,gabarito,pdf,https://riep.inep.gov.br/bitstreams/5316f852-1dd4-45ef-8e1b-2d9a47429b10/download,2023_GB_enfermagem.pdf,disponivel,baixado
+2023,Enfermagem,Saúde,padrao_resposta,pdf,https://riep.inep.gov.br/bitstreams/f7b687b4-2997-4a72-b8a2-82bd476e0dac/download,2023_enfermagem.pdf,disponivel,baixado
+2023,Enfermagem,Saúde,diretriz,pdf,https://riep.inep.gov.br/bitstreams/d90b8028-359e-4c3d-949a-4f3defbe4fbf/download,diretriz_enfermagem.pdf,disponivel,baixado
+2023,Fisioterapia,Saúde,prova,pdf,https://riep.inep.gov.br/bitstreams/b1b9d85b-a2b4-4d2d-bc8b-22db3713767b/download,2023_PV_fisioterapia.pdf,disponivel,baixado
+2023,Fisioterapia,Saúde,gabarito,pdf,https://riep.inep.gov.br/bitstreams/e91cafd2-3a1f-4d31-88a6-f6b3c9e6a569/download,2023_GB_fisioterapia.pdf,disponivel,baixado
 2023,Fisioterapia,Saúde,padrao_resposta,pdf,https://riep.inep.gov.br/bitstreams/d4b82b3d-f1f5-4a66-99ff-fd5cfee5bd45/download,2023_fisioterapia.pdf,disponivel,baixado
-2023,Fisioterapia,Saúde,diretriz,pdf,https://riep.inep.gov.br/bitstreams/97432eb4-616e-4a7c-b5cd-0fc693fa1c76/download,portaria_287_2023_fisioterapia.pdf,disponivel,nao_baixado
+2023,Fisioterapia,Saúde,diretriz,pdf,https://riep.inep.gov.br/bitstreams/97432eb4-616e-4a7c-b5cd-0fc693fa1c76/download,diretriz_fisioterapia.pdf,disponivel,baixado

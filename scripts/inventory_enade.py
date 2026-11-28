@@ -1,4 +1,3 @@
-
 from __future__ import annotations
 
 import argparse
@@ -30,7 +29,7 @@ DOCUMENT_FORMATS = {
     "prova": {"pdf"},
     "gabarito": {"pdf"},
     "padrao_resposta": {"pdf"},
-    "diretriz": {"html", "pdf"},
+    "diretriz": {"pdf"},
 }
 
 
@@ -46,6 +45,7 @@ def load_manifest(path: Path = MANIFEST) -> list[dict[str, str]]:
     for line, row in enumerate(rows, start=2):
         if row["status_link"] not in VALID_LINK_STATUS:
             raise ValueError(f"Status de link inválido na linha {line}")
+
         if row["status_local"] not in VALID_LOCAL_STATUS:
             raise ValueError(f"Status local inválido na linha {line}")
 
@@ -53,12 +53,18 @@ def load_manifest(path: Path = MANIFEST) -> list[dict[str, str]]:
         if expected_formats is None or row["formato"] not in expected_formats:
             raise ValueError(f"Formato inválido na linha {line}")
 
-        if not row["ano"].isdigit() or not row["curso"].strip() or not row["area"].strip():
+        if (
+            not row["ano"].isdigit()
+            or not row["curso"].strip()
+            or not row["area"].strip()
+        ):
             raise ValueError(f"Metadados obrigatórios ausentes na linha {line}")
 
         key = (row["ano"], row["curso"], row["tipo_documento"])
         if key in seen:
-            raise ValueError(f"Documento duplicado no manifesto na linha {line}: {key}")
+            raise ValueError(
+                f"Documento duplicado no manifesto na linha {line}: {key}"
+            )
         seen.add(key)
 
         if row["status_link"] == "ausente" or row["status_local"] == "ausente":
@@ -69,7 +75,8 @@ def load_manifest(path: Path = MANIFEST) -> list[dict[str, str]]:
                 or row["nome_arquivo"]
             ):
                 raise ValueError(
-                    f"Documento ausente não pode ter URL/nome de arquivo (linha {line})"
+                    f"Documento ausente não pode ter URL/nome de arquivo "
+                    f"(linha {line})"
                 )
             continue
 
@@ -82,7 +89,9 @@ def load_manifest(path: Path = MANIFEST) -> list[dict[str, str]]:
 
         suffix = Path(row["nome_arquivo"]).suffix.lower().lstrip(".")
         if suffix != row["formato"]:
-            raise ValueError(f"Extensão incompatível com o formato na linha {line}")
+            raise ValueError(
+                f"Extensão incompatível com o formato na linha {line}"
+            )
 
     return rows
 
@@ -91,20 +100,28 @@ def check_url(client: httpx.Client, url: str) -> str:
     try:
         response = client.head(url, follow_redirects=True)
 
-        if response.status_code in {405, 501}:
-            response = client.get(
-                url,
-                headers={"Range": "bytes=0-0"},
-                follow_redirects=True,
-            )
+        if 200 <= response.status_code < 400:
+            return "disponivel"
+        if response.status_code in {404, 410}:
+            return "quebrado"
+    except httpx.HTTPError:
+        pass
+
+    try:
+        response = client.get(
+            url,
+            headers={"Range": "bytes=0-0"},
+            follow_redirects=True,
+        )
 
         if 200 <= response.status_code < 400:
             return "disponivel"
         if response.status_code in {404, 410}:
             return "quebrado"
-        return "nao_verificado"
     except httpx.HTTPError:
-        return "nao_verificado"
+        pass
+
+    return "nao_verificado"
 
 
 def update_link_statuses(
