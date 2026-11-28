@@ -152,6 +152,25 @@ def test_manifest_rejects_filename_extension_mismatch(tmp_path):
         load_manifest(path)
 
 
+def test_manifest_accepts_html_guideline(tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    row = load_manifest(root / "data" / "manifest.csv")[0].copy()
+    row.update(
+        tipo_documento="diretriz",
+        formato="html",
+        url_oficial="https://www.gov.br/inep/portaria.html",
+        nome_arquivo="portaria.html",
+    )
+    path = tmp_path / "manifest.csv"
+
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=FIELDS)
+        writer.writeheader()
+        writer.writerow(row)
+
+    assert load_manifest(path)[0]["formato"] == "html"
+
+
 def test_check_url_falls_back_to_get_when_head_is_not_supported():
     def handler(request):
         if request.method == "HEAD":

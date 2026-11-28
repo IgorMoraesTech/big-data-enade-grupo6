@@ -43,43 +43,45 @@ Nos itens do Repositório Institucional do INEP (RIEP), `url_oficial` aponta par
 
 ## Contagem e estado observado (28/11/2026)
 
-O inventário local identificou oito documentos no manifesto. Cinco PDFs estão presentes em `data/raw/`: prova e gabarito de Enfermagem 2023, prova, gabarito e padrão de resposta de Fisioterapia 2023.
+A execução local de 28/11/2026 identificou oito documentos no manifesto. Os oito PDFs estão presentes em `data/raw/`: prova, gabarito, padrão de resposta e diretriz de Enfermagem 2023; e os mesmos quatro tipos documentais de Fisioterapia 2023.
 
-Os arquivos locais ficam em `data/raw/`, diretório ignorado pelo Git, e não são versionados no repositório.
-
-Resultado observado de `python -m scripts.inventory_enade`:
+Resultado observado de `python -m scripts.inventory_enade` e `python -m scripts.inventory_enade --check-local`:
 
 - Documentos identificados: 8.
-- Links disponíveis: 8.
+- Links disponíveis conforme o estado registrado no manifesto: 8.
 - Links ausentes: 0.
 - Links quebrados: 0.
 - Links não verificados: 0.
-- Arquivos baixados: 5.
-- Documentos não baixados: 3.
+- Arquivos baixados e presentes localmente: 8.
+- Documentos não baixados: 0.
 - Arquivos inválidos: 0.
-- Documentos processados: 0.
+- Provas com saída de extração gerada: 2.
+- Registros candidatos gerados nas duas provas: 76 (38 por prova).
 
-Os três documentos ainda não obtidos localmente são o padrão de resposta de Enfermagem 2023, a diretriz de Enfermagem 2023 e a diretriz de Fisioterapia 2023.
+Os 76 registros são candidatos produzidos pelo extrator, não 76 questões auditadas. A amostra `sample/real_questions.jsonl` contém duas questões reais conferidas nas páginas das provas e nos gabaritos oficiais. Essa conferência pontual não substitui a auditoria manual estruturada de pelo menos 50 questões, que permanece pendente.
 
-O resultado do inventário representa o estado observado no ambiente local. A classificação de links disponíveis corresponde ao estado registrado no manifesto e não deve ser interpretada como uma nova checagem HTTP realizada durante cada execução do inventário.
+O estado `disponivel` representa a situação registrada no manifesto; a execução padrão não realiza uma nova checagem HTTP. A contagem de arquivos baixados é calculada pela presença dos arquivos em `data/raw/`.
 
 ### Arquivos locais
 
-Os cinco PDFs presentes em `data/raw/` são:
+Os oito PDFs presentes em `data/raw/` são:
 
 | Arquivo | Curso | Documento |
 |---|---|---|
 | `2023_PV_enfermagem.pdf` | Enfermagem | Prova |
 | `2023_GB_enfermagem.pdf` | Enfermagem | Gabarito definitivo |
+| `2023_enfermagem.pdf` | Enfermagem | Padrão de resposta |
+| `diretriz_enfermagem.pdf` | Enfermagem | Diretriz |
 | `2023_PV_fisioterapia.pdf` | Fisioterapia | Prova |
 | `2023_GB_fisioterapia.pdf` | Fisioterapia | Gabarito definitivo |
 | `2023_fisioterapia.pdf` | Fisioterapia | Padrão de resposta |
+| `diretriz_fisioterapia.pdf` | Fisioterapia | Diretriz |
 
-Os arquivos de Sistemas de Informação 2021 ainda podem existir localmente em `data/raw/`, mas não fazem parte do recorte atual nem dos oito registros do manifesto.
+Os arquivos de Sistemas de Informação 2021, caso existam no ambiente de desenvolvimento, não fazem parte do recorte atual nem dos oito registros do manifesto.
 
-Os arquivos locais não são disponibilizados automaticamente no CI. A aprovação dos testes de CI não comprova que os PDFs locais foram enviados ou examinados pelo ambiente de integração contínua.
+Os PDFs de `data/raw/` e os JSONL gerados em `data/output/` são arquivos locais ignorados pelo Git. **Eles não são disponibilizados automaticamente no CI**; portanto, a aprovação dos testes de CI não comprova a presença desses arquivos nem reproduz a extração local. Para reproduzir as contagens de arquivos e candidatos, é necessário ter os oito PDFs no diretório `data/raw/` e executar o extrator no ambiente local.
 
-### Amostra real revisada
+### Amostra real e extração
 
 `sample/real_questions.jsonl` contém duas questões objetivas, uma de cada curso:
 
@@ -90,7 +92,7 @@ As questões foram selecionadas como candidatas para testar uma busca textual po
 
 As páginas das duas questões da amostra e suas respectivas respostas foram conferidas nos PDFs originais e nos gabaritos oficiais, conforme os resultados apresentados na seção "Verificação de integridade e gabaritos". Não se deve alterar o texto das questões para forçar correspondência temática.
 
-O extrator heurístico existente não deve ser considerado uma solução de segmentação integral sem avaliação adicional. Questões em colunas, alternativas lado a lado e itens de questionário de percepção podem produzir associações incorretas. A amostra manual não representa uma avaliação de qualidade com 50 questões.
+O extrator heurístico gerou 76 registros candidatos a partir das duas provas (38 por prova). Esses registros não foram todos auditados manualmente. Questões em colunas, alternativas lado a lado e itens de questionário de percepção podem produzir associações incorretas. A amostra de duas questões não representa a avaliação de qualidade com 50 questões.
 
 ## Execução
 
@@ -106,18 +108,17 @@ python -m pytest -q tests/test_inventory_enade.py
 
 Os PDFs locais devem ficar em `data/raw/`. Os artefatos efetivamente processados ficam em `data/output/`. Esses diretórios são locais de trabalho e não devem ser versionados como PDFs grandes ou saídas geradas.
 
-O resumo do inventário diferencia documentos identificados, links disponíveis, ausentes, quebrados e não verificados, arquivos baixados e documentos processados. A presença de um arquivo local não altera, por si só, o estado da URL oficial.
+O resumo do inventário diferencia documentos identificados, links disponíveis, ausentes, quebrados e não verificados, arquivos baixados e provas com saída processada. A presença de um arquivo local não altera, por si só, o estado da URL oficial.
 
-O contador `processados` verifica a existência dos arquivos JSONL esperados em `data/output/`. Essa contagem não valida, por si só, a qualidade ou a completude do conteúdo extraído.
+O contador `processados` verifica a existência dos arquivos JSONL esperados em `data/output/`. Essa contagem não valida, por si só, a qualidade ou a completude dos registros extraídos.
 
 ## Limitações e próximos passos
 
 - O recorte contempla somente dois cursos da edição 2023; não representa o universo completo do acervo ENADE.
-- Três documentos do manifesto ainda não foram obtidos localmente.
-- A extração automática integral e a publicação de todas as questões ainda precisam ser implementadas e validadas.
-- A amostra atual possui duas questões revisadas e não substitui a avaliação manual de pelo menos 50 questões exigida para medir a qualidade da extração.
-- A busca interdisciplinar entre Fisioterapia e Enfermagem ainda precisa ser demonstrada com uma consulta real no mecanismo de busca.
-- O inventário não comprova que os documentos já foram processados, publicados no Kafka ou indexados no Elasticsearch.
+- Os 76 registros extraídos são candidatos e ainda não passaram pela auditoria manual mínima de 50 questões.
+- A extração automática integral e a publicação de todas as questões ainda precisam ser avaliadas e validadas.
+- A busca interdisciplinar entre Fisioterapia e Enfermagem deve ser demonstrada com uma consulta real no mecanismo de busca; a geração de candidatos não comprova essa recuperação.
+- O inventário não comprova que todos os documentos foram publicados no Kafka ou indexados no Elasticsearch.
 
 ## Fontes oficiais
 
@@ -133,7 +134,7 @@ O contador `processados` verifica a existência dos arquivos JSONL esperados em 
 
 ### Verificação de integridade e gabaritos
 
-Os cinco PDFs classificados como baixados no recorte ENADE 2023 de Enfermagem e Fisioterapia foram verificados localmente. Os hashes SHA-256 foram recalculados e coincidiram com os valores registrados durante a conferência.
+Cinco dos oito PDFs do recorte ENADE 2023 tiveram tamanho e hash SHA-256 registrados na conferência local; os valores foram recalculados e coincidiram com os registros anteriores. A tabela abaixo documenta somente esses cinco arquivos, não os oito.
 
 | Arquivo | Tamanho (bytes) | SHA-256 |
 |---|---:|---|

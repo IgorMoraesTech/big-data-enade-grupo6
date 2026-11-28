@@ -29,7 +29,7 @@ DOCUMENT_FORMATS = {
     "prova": {"pdf"},
     "gabarito": {"pdf"},
     "padrao_resposta": {"pdf"},
-    "diretriz": {"pdf"},
+    "diretriz": {"html", "pdf"},
 }
 
 
