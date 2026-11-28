@@ -1,0 +1,48 @@
+# Artigo TP2 no modelo SBC — versão de trabalho
+
+**Arquivo principal:** artigo_sbc_tp2.tex.
+
+## Finalidade e estado
+
+Este artigo reúne resultados com evidência rastreável (Kafka/Elasticsearch, Redis, LDAP e busca com duas questões transcritas de 2023) e mantém explícitos os limites da avaliação.
+
+O workflow `.github/workflows/sbc-article.yml` compila o artigo com `sbc-template.sty` obtido do servidor institucional de modelo SBC em `www.sbgames.org`, verifica o limite de 12 páginas e disponibiliza um **PDF de prévia** como artefato temporário do GitHub Actions. Mesmo com sucesso na compilação, autores, resultados pendentes e apresentação gráfica continuam sujeitos à revisão.
+
+**Não é a entrega final.** Não declarar o documento como PDF padrão SBC antes de compilar com o estilo oficial, revisar o conteúdo e conferir a paginação.
+
+## Como gerar o PDF
+
+1. Obter o pacote **oficial** de modelos de artigos da Sociedade Brasileira de Computação (SBC), conforme indicação da disciplina.
+2. Colocar o arquivo `sbc-template.sty` (e dependências exigidas pelo modelo oficial) no diretório de compilação. Este repositório não inclui um estilo inventado.
+3. Compilar duas vezes para atualizar as referências:
+
+```bash
+cd docs
+pdflatex -interaction=nonstopmode -halt-on-error artigo_sbc_tp2.tex
+pdflatex -interaction=nonstopmode -halt-on-error artigo_sbc_tp2.tex
+pdfinfo artigo_sbc_tp2.pdf | grep Pages
+```
+
+4. Conferir o PDF visualmente, incluindo tabelas, hyperlinks e limite de **12 páginas**.
+
+## Checklist de revisão antes da submissão
+
+- [ ] Completar nomes e contatos **reais** dos integrantes.
+- [ ] Conferir a divisão das tarefas com os autores (não inferir contribuição de todos a partir de commits).
+- [ ] Confirmar a rubrica, limite de páginas e regra de declaração de IA fornecidos pelo professor.
+- [ ] Verificar referências bibliográficas, títulos, versões, datas de acesso e URLs.
+- [x] O PR #52 do Álvaro foi integrado: o artigo informa oito PDFs locais e 76 candidatos, preservando ressalva sobre ausência de auditoria dos 50 itens.
+- [ ] Incorporar avaliação de 50 questões somente após auditoria humana documentada; em caso contrário, conservar a lacuna.
+- [ ] Conferir latências, unidades e metodologia nos respectivos logs do GitHub Actions.
+- [ ] Manter a ressalva de que o benchmark de cache alterou o termo das consultas entre cenários.
+- [ ] Manter Kerberos e segurança de produção explicitamente não implementados.
+- [ ] Compilar o arquivo com o estilo oficial SBC e revisar página a página antes da entrega.
+- [ ] Fechar issue #25 somente depois da versão final ser submetida.
+
+## Fontes das medições
+
+- Busca interdisciplinar com duas questões transcritas: https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46114404693
+- Cache e latências (30 consultas por cenário): https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46103160249
+- Consumer lag 80→0, 80 documentos em 6,332 segundos: https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46115937123
+
+**O material é um rascunho de editoração e não comprova conclusão das entregas finais.**
