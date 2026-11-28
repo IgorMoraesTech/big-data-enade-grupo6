@@ -64,3 +64,28 @@ def test_extract_auto_section_and_survey_boundary(tmp_path):
     assert questions[1].source_pages == [2]
     assert all(q.question_type == "objective" and q.answer is None for q in questions)
     assert questions[0].alternatives["A"] == "alternativa a"
+
+
+def test_context_split_recognizes_acerca_prompt_with_assertions():
+    from scripts.extract_pdf import split_context_and_statement
+
+    block = (
+        "Texto-base sobre saneamento básico.\n"
+        "Acerca do saneamento básico no Brasil, avalie as afirmações a seguir.\n"
+        "I. Primeira afirmação.\nII. Segunda afirmação.\n"
+        "É correto apenas o que se afirma em"
+    )
+    context, statement = split_context_and_statement(block)
+
+    assert context == "Texto-base sobre saneamento básico."
+    assert "Acerca do saneamento básico" in statement
+    assert "I. Primeira afirmação." in statement
+    assert "II. Segunda afirmação." in statement
+
+
+def test_clean_question_text_removes_isolated_course_footer():
+    from scripts.extract_pdf import clean_question_text
+
+    cleaned = clean_question_text("Alternativa E.\n\n                         Fisioterapia\n")
+
+    assert cleaned == "Alternativa E."

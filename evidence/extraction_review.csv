@@ -1,0 +1,7 @@
+curso,ano,arquivo_pdf,numero,secao,tipo_documento,pagina_fisica,status_revisao,observacoes
+Enfermagem,2023,2023_PV_enfermagem.pdf,1,FG,discursiva,2,conferido_visualmente,"Texto-base, comando e itens a/b presentes; contexto e enunciado separados"
+Enfermagem,2023,2023_PV_enfermagem.pdf,2,CE,discursiva,12,conferido_visualmente,"Caso clínico, comando e itens a/b presentes; contexto e enunciado separados"
+Fisioterapia,2023,2023_PV_fisioterapia.pdf,1,FG,discursiva,2,conferido_visualmente,"Texto-base, comando e itens a/b presentes; contexto e enunciado separados"
+Fisioterapia,2023,2023_PV_fisioterapia.pdf,2,CE,discursiva,12,conferido_visualmente,"Textos 1 e 2, caso clínico e comando preservados no contexto e enunciado"
+Fisioterapia,2023,2023_PV_fisioterapia.pdf,4,FG,objetiva,6,conferido_visualmente,"Textos 1 e 2, enunciado e alternativas A-E conferidos; fragmentação de palavras do PDF permanece"
+Enfermagem,2023,2023_PV_enfermagem.pdf,15,CE,objetiva,18,conferido_visualmente,"Caso clínico, asserções I e II, relação PORQUE e alternativas A-E conferidos"
