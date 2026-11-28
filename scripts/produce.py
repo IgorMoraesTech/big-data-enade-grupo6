@@ -8,11 +8,12 @@ from pathlib import Path
 
 from confluent_kafka import Producer
 from app import config
+from app.kafka_security import kafka_client_config
 from app.schema import Question
 
 
 def main(path: str):
-    producer = Producer({"bootstrap.servers": config.KAFKA_BOOTSTRAP_SERVERS, "acks": "all"})
+    producer = Producer(kafka_client_config({"acks": "all"}))
     errors = []
 
     def on_delivery(err, _msg):
