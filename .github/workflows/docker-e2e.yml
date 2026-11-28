@@ -20,6 +20,8 @@ jobs:
         run: docker compose up --build -d
       - name: Inspecionar containers
         run: docker compose ps -a
+      - name: Verificar analisador PT-BR e sinonimos no Elasticsearch real
+        run: docker compose run --rm api python -m scripts.smoke_elastic_analysis
       - name: Enviar evento Kafka de teste (dados fictícios)
         run: docker compose run --rm api python -m scripts.produce sample/example_question.json
       - name: Testar HTTP, Kafka, Elasticsearch, Redis e exportações
