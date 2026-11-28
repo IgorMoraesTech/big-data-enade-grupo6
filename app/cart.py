@@ -9,7 +9,7 @@ import secrets
 from html import escape
 
 from elasticsearch import NotFoundError
-from fastapi import APIRouter, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 from redis.exceptions import RedisError
 from reportlab.lib.pagesizes import A4
@@ -18,6 +18,7 @@ from reportlab.lib.units import cm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 
 from app import config
+from app.auth import professor
 from app.search import PUBLIC_FIELDS, get_elastic, get_redis
 
 router = APIRouter(prefix="/api", tags=["Carrinho e exportações"])
@@ -55,12 +56,14 @@ def save_ids(token: str, ids: list[str]):
         raise HTTPException(503, "Não foi possível salvar o carrinho") from exc
 
 
-def get_question(qid: str):
+def get_question(qid: str, include_answer: bool = False):
+    # Chamado com include_answer=True apenas pelas rotas que dependem de professor.
+    fields = PUBLIC_FIELDS + (["answer"] if include_answer else [])
     try:
         result = get_elastic().get(index=config.ELASTICSEARCH_INDEX, id=qid,
-                                   _source_includes=PUBLIC_FIELDS)
+                                   _source_includes=fields)
         doc = result["_source"]
-        return {k: doc[k] for k in PUBLIC_FIELDS if k in doc}
+        return {k: doc[k] for k in fields if k in doc}
     except NotFoundError as exc:
         raise HTTPException(404, "Questão não encontrada") from exc
     except HTTPException:
@@ -69,11 +72,14 @@ def get_question(qid: str):
         raise HTTPException(503, "Acervo indisponível") from exc
 
 
-def get_items(ids: list[str]):
+def get_items(ids: list[str], include_answer: bool = False):
     items = []
     for qid in ids:
         try:
-            items.append(get_question(qid))
+            if include_answer:
+                items.append(get_question(qid, include_answer=True))
+            else:
+                items.append(get_question(qid))
         except HTTPException as exc:
             if exc.status_code != 404:
                 raise
@@ -117,7 +123,7 @@ def json_export(request: Request, response: Response):
     return {"questions": questions}
 
 
-def render_pdf(items: list[dict]) -> bytes:
+def render_pdf(items: list[dict], include_answer: bool = False) -> bytes:
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=2*cm,
                             rightMargin=2*cm, title="Seleção de questões ENADE")
@@ -137,6 +143,11 @@ def render_pdf(items: list[dict]) -> bytes:
         origin = "{} — página(s): {}".format(item.get("source_pdf", ""),
                                               ", ".join(map(str, item.get("source_pages", []))))
         blocks.append(Paragraph("Fonte: " + escape(origin), styles["BodyText"]))
+        if include_answer:
+            # Resposta ausente não deve ser apresentada como gabarito oficial.
+            answer = item.get("answer")
+            label = str(answer) if answer is not None and str(answer).strip() else "não cadastrado"
+            blocks.append(Paragraph("Gabarito: " + escape(label), styles["BodyText"]))
         blocks.append(Spacer(1, 14))
     doc.build(blocks)
     return buf.getvalue()
@@ -146,8 +157,32 @@ def render_pdf(items: list[dict]) -> bytes:
 def pdf_export(request: Request, response: Response):
     ids = get_ids(session(request, response))
     pdf = render_pdf(get_items(ids))
-    headers = {"Content-Disposition": 'attachment; filename="questoes-enade.pdf"'}
+    headers = {"Content-Disposition": 'attachment; filename="questoes-enade.pdf"',
+               "Cache-Control": "no-store"}
     # StreamingResponse não herda automaticamente cookies configurados em Response.
+    if "set-cookie" in response.headers:
+        headers["Set-Cookie"] = response.headers["set-cookie"]
+    return StreamingResponse(io.BytesIO(pdf), media_type="application/pdf", headers=headers)
+
+
+@router.get("/professor/cart/export.json")
+def professor_json_export(request: Request, response: Response,
+                          _user: dict = Depends(professor)):
+    """Exportação com respostas somente após autenticação e autorização LDAP."""
+    ids = get_ids(session(request, response))
+    response.headers["Content-Disposition"] = 'attachment; filename="questoes-enade-professor.json"'
+    response.headers["Cache-Control"] = "no-store"
+    return {"questions": get_items(ids, include_answer=True)}
+
+
+@router.get("/professor/cart/export.pdf")
+def professor_pdf_export(request: Request, response: Response,
+                         _user: dict = Depends(professor)):
+    """A resposta restrita é incorporada apenas ao PDF do professor autorizado."""
+    ids = get_ids(session(request, response))
+    pdf = render_pdf(get_items(ids, include_answer=True), include_answer=True)
+    headers = {"Content-Disposition": 'attachment; filename="questoes-enade-professor.pdf"',
+               "Cache-Control": "no-store"}
     if "set-cookie" in response.headers:
         headers["Set-Cookie"] = response.headers["set-cookie"]
     return StreamingResponse(io.BytesIO(pdf), media_type="application/pdf", headers=headers)
