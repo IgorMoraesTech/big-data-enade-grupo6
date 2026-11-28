@@ -1,0 +1,138 @@
+\documentclass[12pt]{article}
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\sloppy
+
+\title{Pipeline de Ingestão e Busca de Questões do ENADE com Kafka, Elasticsearch, Redis e LDAP: Construção e Avaliação de um Protótipo}
+
+\author{[PENDENTE: nomes completos dos integrantes do Grupo 6]}
+\address{UNICATÓLICA -- [PENDENTE: curso, departamento, cidade e e-mails dos autores]}
+
+\begin{document}
+\maketitle
+
+\begin{resumo}
+Este trabalho apresenta um protótipo acadêmico para ingestão, indexação e busca textual de questões do Exame Nacional de Desempenho dos Estudantes (ENADE). A arquitetura utiliza Python na estruturação dos registros, Apache Kafka para transporte de mensagens, Elasticsearch para indexação e recuperação, FastAPI para disponibilização de consultas, Redis para cache e seleção de questões e OpenLDAP para autenticação experimental por perfil. Testes automatizados demonstraram publicação e recuperação de duas questões oficiais transcritas de Enfermagem e Fisioterapia (2023), além de idempotência, recuperação de um consumidor após reinício e encaminhamento de mensagens inválidas a uma fila de erros. Um ensaio controlado com 80 registros sintéticos observou redução do atraso de consumo Kafka de 80 para zero, com 80 documentos indexados em 6,332 segundos (12,634 documentos/s, incluindo reinício e observação). Medidas de latência HTTP com 30 consultas por cenário também foram registradas, mas a comparação de cache não isolou a variável de interesse. A extração de PDFs complexos e a revisão manual de 50 questões ainda não foram validadas integralmente; Kerberos também não foi implementado. O estudo apresenta resultados reproduzíveis e as limitações de um laboratório de nó único.
+\end{resumo}
+
+\begin{abstract}
+This paper presents an academic prototype for ingesting, indexing, and searching questions from Brazil's ENADE examination. Python structures the records, Apache Kafka transports messages, Elasticsearch indexes and retrieves the data, FastAPI exposes search endpoints, Redis provides caching and question collections, and OpenLDAP supports experimental role-based authentication. Automated tests demonstrated publishing and retrieving two manually transcribed official questions from Nursing and Physiotherapy (2023), along with idempotent indexing, consumer restart recovery, and dead-letter routing. In a controlled experiment with 80 synthetic records, Kafka consumer lag decreased from 80 to zero; all 80 documents became indexed within 6.332 seconds (12.634 documents/s, including restart and observation). HTTP latency was measured over 30 requests per scenario, but the cache comparison did not isolate cache reuse alone. Complex PDF extraction, manual validation of 50 questions, and Kerberos authentication remain incomplete. Results and limitations are reported without extrapolating laboratory measurements to full-scale workloads.
+\end{abstract}
+
+\section{Introdução}
+O ENADE disponibiliza provas e gabaritos que podem apoiar a análise de conteúdos abordados em cursos de graduação. Contudo, arquivos PDF apresentam estruturas heterogêneas: texto em colunas, imagens, alternativas e paginação variam conforme o curso e a edição. Consultar termos comuns a diferentes áreas requer transformar essas fontes em dados estruturados, preservar a rastreabilidade e criar mecanismos de recuperação textual.
+
+O objetivo do Grupo 6 foi construir um protótipo que integre extração exploratória de documentos, mensageria, indexação textual, API de busca e interface web. O escopo privilegia o funcionamento reproduzível do pipeline e a verificação de falhas controladas. Não se pretende demonstrar um acervo histórico completo ou uma configuração apta a produção.
+
+As principais contribuições verificadas são: (i) fluxo Kafka--Elasticsearch testado; (ii) consulta interdisciplinar a duas questões oficiais transcritas de 2023; (iii) interface pública com filtros e exportação PDF/JSON; (iv) cache Redis; (v) autenticação de laboratório via LDAP e autorização HTTP 401/403; e (vi) medições experimentais com carga sintética.
+
+\section{Arquitetura do Protótipo}
+A Figura~\ref{fig:pipeline} apresenta o fluxo lógico. Os documentos de origem são convertidos, de modo experimental, para um contrato JSON validado com Pydantic. Um produtor publica registros no tópico Kafka \texttt{enade-questions}; o consumidor indexa os documentos por identificador determinístico em \texttt{enade-questions-v1}. FastAPI disponibiliza endpoints para busca e exportação, enquanto Redis armazena resultados temporários e seleções por sessão.
+
+\begin{figure}[ht]
+\centering
+\fbox{\begin{minipage}{0.90\columnwidth}\centering
+PDF oficial $\longrightarrow$ Python / JSON $\longrightarrow$ Kafka\\[4pt]
+$\downarrow$\\[-2pt]
+Consumidor $\longrightarrow$ Elasticsearch $\longrightarrow$ FastAPI\\[4pt]
+$\downarrow$\\[-2pt]
+Interface web \quad $+$ \quad Redis (cache e seleção)\\[4pt]
+OpenLDAP (login experimental e perfis)
+\end{minipage}}
+\caption{Visão lógica simplificada do protótipo implementado.}
+\label{fig:pipeline}
+\end{figure}
+
+O ambiente de laboratório é iniciado por Docker Compose com um broker Kafka em modo KRaft, uma instância Elasticsearch, Redis, OpenLDAP, API, consumidor e serviço de inicialização do índice. O Elasticsearch utiliza um shard primário e nenhuma réplica; o Kafka opera com fator de replicação um. Portanto, a topologia não oferece alta disponibilidade ou recuperação contra perda total do nó e de seus volumes.
+
+\section{Coleta, Estruturação e Rastreabilidade}
+O contrato das questões registra identificador, ano, curso, área, seção (formação geral ou componente específico), tipo, número, enunciado, contexto, alternativas, resposta opcional, indicação de anulação, competências, objetos de conhecimento, URL da fonte e páginas. O identificador estável é produzido por SHA-256 sobre informações de origem e identidade da questão. Esse mecanismo permite reenvio sem multiplicar documentos com o mesmo ID.
+
+O inventário integrado inicialmente ao repositório possui oito registros de documentos relativos a Enfermagem e Fisioterapia, edição 2023: provas, gabaritos, padrões de resposta e diretrizes. A documentação então consolidada registrava cinco PDFs obtidos localmente por um colaborador; uma atualização posterior do inventário, proposta no PR \#52, informa oito downloads e dois arquivos de prova processados, mas estava \textbf{em revisão} na preparação desta versão. Não somamos informações pendentes aos resultados já integrados.
+
+O extrator baseado em PyMuPDF é heurístico. Ele identifica cabeçalhos e alternativas, mas diagramação multicoluna, mídia, tabelas e questões discursivas ainda exigem revisão. O PR \#51 aprimorou o reconhecimento de alternativas e seções com testes em PDFs \textbf{sintéticos}. O protocolo do PR \#49 seleciona 25 questões objetivas por curso, totalizando 50, com campos para comparação humana. \textbf{Até a consolidação deste texto, não havia 50 revisões humanas registradas}; logo, não se declara precisão de extração.
+
+\section{Mensageria e Indexação}
+O produtor Python verifica registros pelo modelo Pydantic antes da publicação. Utiliza confirmação de entrega Kafka (\texttt{acks=all}). O consumidor valida cada mensagem, indexa por ID determinístico e confirma o offset somente após a indexação, dentro das condições do laboratório. Em caso de payload inválido, encaminha a mensagem à \textit{dead-letter queue} (DLQ). Falhas transitórias do Elasticsearch permitem reprocessamento após reinício.
+
+Essa arquitetura fornece comportamento compatível com entrega \textit{at-least-once} nos testes do protótipo, e não uma transação exatamente uma vez entre Kafka e Elasticsearch. A reindexação pelo mesmo ID reduz duplicações lógicas, mas não substitui avaliação de falhas mais amplas. Os testes observaram contagem de um documento antes e depois de reenvio e recuperação de uma mensagem publicada durante a parada do consumidor.
+
+\section{Busca, Cache e Interface}
+O índice do Elasticsearch contém campos estruturados para filtros e campos textuais processados por analisador de português brasileiro com normalização, \textit{stopwords} e stemming. A API expõe busca textual, filtros por ano, curso, área, seção, tipo e competência, paginação e realce dos termos encontrados. A busca pública não devolve gabaritos.
+
+A interface web permite pesquisar, filtrar, selecionar registros e exportar uma coleção em PDF e JSON. As seleções são associadas a sessões anônimas, sem necessidade de login para consulta. Redis armazena resultados temporários de busca, com TTL padrão de 60 segundos e invalidação por versão do índice; também persiste seleções da sessão com expiração.
+
+Uma execução automatizada publicou pelo Kafka duas questões oficiais previamente transcritas, uma de Enfermagem e outra de Fisioterapia de 2023. O teste buscou o termo \textit{ética}, recuperou os dois registros e verificou filtros por curso e ocultação do campo de resposta na API pública. Esse ensaio valida a ligação entre os serviços para \textbf{duas amostras}, e não a qualidade de extração automática ou cobertura do acervo.
+
+\section{Autenticação e Autorização}
+Um servidor OpenLDAP demonstrativo autentica perfis de estudante e professor, cujas sessões são mantidas no Redis. Rotas administrativas retornam HTTP 401 sem autenticação, HTTP 403 a estudante autenticado e HTTP 200 a professor com permissão. A interface mostra essas operações de maneira demonstrativa.
+
+\textbf{Limitações de segurança:} o LDAP do laboratório não utiliza TLS, o Kafka emprega comunicação PLAINTEXT e a instância Elasticsearch não tem autenticação habilitada. Kerberos SASL/GSSAPI não foi implementado. Esses serviços não devem ser expostos publicamente na configuração do protótipo.
+
+\section{Avaliação Experimental}
+\subsection{Ambiente e desenho dos ensaios}
+As medições foram realizadas em executores temporários do GitHub Actions com os serviços Docker. Um primeiro conjunto mediu latência HTTP de 30 consultas sequenciais por cenário, sobre uma questão \textbf{fictícia} de teste. O segundo conjunto mediu drenagem de fila Kafka durante reinício do consumidor, usando 80 documentos \textbf{sintéticos}. Nenhum desses resultados representa diretamente um corpus oficial em larga escala.
+
+\subsection{Latência HTTP e comportamento do cache}
+A Tabela~\ref{tab:latencia} apresenta valores extraídos dos logs da execução \url{https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46103160249}. No cenário reutilizado, 29 das 30 consultas foram atendidas pelo cache; no outro, o termo de busca foi modificado em cada requisição, evitando reutilização da chave.
+
+\begin{table}[ht]
+\centering
+\caption{Latência HTTP em 30 consultas por cenário (ms).}
+\label{tab:latencia}
+\small
+\begin{tabular}{lrr}
+\toprule
+Métrica & Repetida & Termos distintos\\
+\midrule
+Hits Redis & 29/30 & 0/30\\
+Média & 2,050 & 9,807\\
+p50 & 1,512 & 9,359\\
+p95 & 2,699 & 11,859\\
+p99 & 11,452 & 17,041\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Como as consultas variam entre os cenários, a diferença não pode ser atribuída \textbf{exclusivamente} ao cache. A amostra é pequena para inferência robusta, sobretudo para p99. Os valores em milissegundos descrevem tempo HTTP; não devem ser confundidos com documentos indexados por segundo.
+
+\subsection{Kafka: atraso e recuperação do consumidor}
+No teste de recuperação \url{https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46115937123}, o consumidor foi interrompido, foram publicadas 80 mensagens sintéticas e observou-se atraso de 80 mensagens. Após o reinício, o atraso retornou a zero e todos os 80 documentos ficaram visíveis no Elasticsearch em 6,332 segundos. A vazão observada foi:
+
+\begin{equation}
+\frac{80\ \mathrm{documentos}}{6{,}332\ \mathrm{s}}
+= 12{,}634\ \mathrm{documentos/s}.
+\end{equation}
+
+Essa medida inclui inicialização do contêiner, sondagens e confirmação de visibilidade; é uma taxa de recuperação do lote, \textbf{não} capacidade máxima sustentada de ingestão. O teste de DLQ demonstrou encaminhamento de mensagem inválida sem impedir o processamento posterior, mas não avaliou perda de infraestrutura física ou tolerância a indisponibilidade de host.
+
+\subsection{Lacunas de avaliação}
+Permanecem pendentes a auditoria manual das 50 questões, medições repetidas de ingestão com corpus oficial, avaliação quantitativa de erros de segmentação e experimentos com lotes mais amplos. O relatório não substitui esses resultados por estimativas.
+
+\section{Gargalos, Decisões e Lições Aprendidas}
+A extração de PDFs constitui o principal risco de qualidade: colunas, tabelas e conteúdo visual dificultam a associação correta entre número, texto, alternativas e páginas. A estratégia adotada foi manter a origem rastreável e exigir revisão humana antes de relatar acurácia. A comparação de cache mostrou a importância de desenhos experimentais controlados, em que somente uma variável seja alterada. A topologia de nó único reduz recursos necessários à demonstração, mas limita disponibilidade, segurança e generalização dos resultados.
+
+\section{Conclusão}
+O protótipo integra Kafka, Elasticsearch, FastAPI, Redis, interface web e OpenLDAP de laboratório. Os testes verificaram fluxo de mensagens, buscas textuais com duas questões oficiais transcritas, filtros, exportações, idempotência, DLQ, recuperação do consumidor e controle de acesso demonstrativo. As medições apresentadas são de execuções controladas sobre pequenas cargas sintéticas e não comprovam desempenho em escala. Os próximos passos incluem validar 50 questões contra os PDFs originais, ampliar o acervo com identificação adequada de cadernos e versões, repetir benchmarks controlados, completar o relatório e registrar as limitações de Kerberos e segurança.
+
+\section{Contribuições e Uso de IA}
+\textbf{[PENDENTE: completar antes da submissão.]} Registrar nomes completos e atribuições confirmadas dos integrantes. O histórico GitHub atribui a \texttt{alvin-silvaM} o inventário inicial e questões oficiais (PR \#43) e a \texttt{IgorMoraesTech} grande parte da integração de infraestrutura, busca, testes, interface e documentação. Não inferir participação de outros integrantes sem confirmação.
+
+O ChatGPT (OpenAI) foi utilizado como apoio para arquitetura, geração e revisão de código, testes, organização de tarefas e redação inicial. As alterações e os resultados exigem revisão dos integrantes. Valores numéricos foram transcritos de execuções registradas, não simulados pela ferramenta. \textbf{[PENDENTE: verificar rubrica e registrar modelo/custo estimado, se exigidos.]}
+
+\begin{thebibliography}{99}
+\bibitem{inep2023} Instituto Nacional de Estudos e Pesquisas Educacionais Anísio Teixeira (INEP). ENADE: provas e gabaritos, edição 2023. \url{https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos/2023}. Acesso a confirmar na versão final.
+\bibitem{kafka} Apache Software Foundation. Apache Kafka Documentation. \url{https://kafka.apache.org/documentation/}. Acesso a confirmar.
+\bibitem{elastic} Elastic. Elasticsearch Reference. \url{https://www.elastic.co/guide/en/elasticsearch/reference/current/index.html}. Acesso a confirmar.
+\bibitem{redis} Redis. Redis Documentation. \url{https://redis.io/docs/latest/}. Acesso a confirmar.
+\bibitem{fastapi} FastAPI. FastAPI Documentation. \url{https://fastapi.tiangolo.com/}. Acesso a confirmar.
+\bibitem{repo} Grupo 6. Big Data ENADE: código-fonte e documentação, 2026. \url{https://github.com/IgorMoraesTech/big-data-enade-grupo6}. Acesso a confirmar.
+\end{thebibliography}
+
+\end{document}
