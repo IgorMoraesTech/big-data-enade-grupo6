@@ -6,6 +6,8 @@
 
 Este artigo reúne resultados com evidência rastreável (Kafka/Elasticsearch, Redis, LDAP e busca com duas questões transcritas de 2023) e mantém explícitos os limites da avaliação.
 
+O workflow `.github/workflows/sbc-article.yml` compila o artigo com `sbc-template.sty` obtido do servidor institucional de modelo SBC em `www.sbgames.org`, verifica o limite de 12 páginas e disponibiliza um **PDF de prévia** como artefato temporário do GitHub Actions. Mesmo com sucesso na compilação, autores, resultados pendentes e apresentação gráfica continuam sujeitos à revisão.
+
 **Não é a entrega final.** Não declarar o documento como PDF padrão SBC antes de compilar com o estilo oficial, revisar o conteúdo e conferir a paginação.
 
 ## Como gerar o PDF
@@ -29,7 +31,7 @@ pdfinfo artigo_sbc_tp2.pdf | grep Pages
 - [ ] Conferir a divisão das tarefas com os autores (não inferir contribuição de todos a partir de commits).
 - [ ] Confirmar a rubrica, limite de páginas e regra de declaração de IA fornecidos pelo professor.
 - [ ] Verificar referências bibliográficas, títulos, versões, datas de acesso e URLs.
-- [ ] Verificar se o PR #52 do Álvaro já foi integrado: se sim, atualizar números do inventário com base na execução efetivamente comprovada.
+- [x] O PR #52 do Álvaro foi integrado: o artigo informa oito PDFs locais e 76 candidatos, preservando ressalva sobre ausência de auditoria dos 50 itens.
 - [ ] Incorporar avaliação de 50 questões somente após auditoria humana documentada; em caso contrário, conservar a lacuna.
 - [ ] Conferir latências, unidades e metodologia nos respectivos logs do GitHub Actions.
 - [ ] Manter a ressalva de que o benchmark de cache alterou o termo das consultas entre cenários.
