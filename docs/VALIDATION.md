@@ -45,6 +45,24 @@ docker compose run --rm api python -m scripts.smoke_stats_aggregations
 
 O teste integra os **endpoints reais FastAPI** `GET /api/stats/courses` e `GET /api/stats/competencies` a um **índice Elasticsearch temporário**, populado com **6 documentos fictícios** que variam curso, ano e competências múltiplas. Compara a distribuição por curso e o histograma por competência/ano com o conjunto de documentos conhecido e com contagens independentes retornadas pelo Elasticsearch via `count`. Inclui uma questão sem competências, que não deve aparecer nos buckets de competências. O índice de teste é removido ao final; não altera o acervo oficial e não atribui métricas ao ENADE real. O Docker E2E executa o mesmo teste.
 
+### Carrinho e exportação por perfil (issue #19)
+
+A busca, o carrinho e os arquivos `/api/cart/export.json` e `/api/cart/export.pdf` são públicos e **não incluem gabaritos**, mesmo com usuário professor autenticado. Para exportar a seleção com respostas há dois novos endpoints protegidos pelo **backend**:
+
+- `GET /api/professor/cart/export.json` (JSON com campo `answer`, quando cadastrado).
+- `GET /api/professor/cart/export.pdf` (PDF com gabarito, sinalizando como **não cadastrado** quando a resposta estiver ausente).
+
+As rotas protegidas exigem sessão OpenLDAP válida com perfil `professor`: visitantes recebem **401**, estudantes recebem **403**, professores recebem **200**. As saídas protegidas usam `Cache-Control: no-store` e cookies de sessão `HttpOnly`. Gabaritos não cadastrados não são inventados. O carrinho permanece no Redis e segue limitado a 30 questões por sessão, por 24 horas.
+
+Verificação automatizada:
+
+```bash
+pytest -q tests/test_cart.py
+python scripts/smoke_ldap.py
+```
+
+O teste unitário usa dados **fictícios** e verifica o texto do PDF com PyMuPDF. O smoke LDAP exige o Docker Compose ativo, utiliza usuários do OpenLDAP de demonstração e confirma 401/403/200 contra os endpoints reais. **Não oferece segurança de produção:** LDAP sem TLS e Kerberos não implementado.
+
 ## Passo 3 — idempotência e falha
 - Publicar o mesmo JSON duas vezes e verificar `_count` do índice.
 - Interromper indexador, produzir novas mensagens, reiniciar e medir progresso.
