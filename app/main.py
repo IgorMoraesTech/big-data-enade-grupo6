@@ -24,6 +24,12 @@ def frontend():
     return FileResponse("frontend/index.html")
 
 
+@app.get("/assets/rich_content.js", include_in_schema=False)
+def rich_content_script():
+    """Serve renderer locally; no third-party scripts or CDN needed."""
+    return FileResponse("frontend/rich_content.js", media_type="application/javascript")
+
+
 @app.get("/health")
 def health():
     return {"status": "alive"}
