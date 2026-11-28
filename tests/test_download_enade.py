@@ -14,17 +14,8 @@ from scripts.download_enade import (
 
 
 def write_manifest(path: Path, url="https://official.example/prova.pdf"):
-    fields = (
-        "ano",
-        "curso",
-        "area",
-        "tipo_documento",
-        "formato",
-        "url_oficial",
-        "nome_arquivo",
-        "status_link",
-        "status_local",
-    )
+    from scripts.inventory_enade import FIELDS
+    fields = FIELDS
     with path.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()

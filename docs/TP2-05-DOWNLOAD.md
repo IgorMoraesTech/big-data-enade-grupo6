@@ -77,6 +77,8 @@ Cada registro do catálogo contém:
 | `tamanho_bytes` | Tamanho do arquivo em bytes |
 | `metodo_obtencao` | Método pelo qual o arquivo foi obtido |
 | `data_registro_utc` | Data e hora do registro em UTC |
+| `modalidade` | Modalidade da prova, quando aplicável |
+| `caderno` | Identificador da versão/caderno, quando aplicável |
 
 O hash SHA-256 permite identificar alterações no conteúdo do arquivo. A URL oficial e o nome local permitem rastrear a origem do documento.
 
@@ -116,10 +118,10 @@ Arquivos inválidos não são considerados downloads concluídos. O processo ten
 A identificação lógica de um documento utiliza a combinação:
 
 ```text
-(ano, curso, tipo_documento)
+(ano, curso, tipo_documento, modalidade, caderno)
 ```
 
-O manifesto deve conter apenas um registro para cada combinação.
+O manifesto deve conter apenas um registro para cada combinação. As colunas `modalidade` e `caderno` ficam vazias nos oito registros de 2023 e devem identificar explicitamente os cadernos quando há múltiplas versões. O downloader usa os mesmos campos na chave do catálogo e suporta leitura de catálogos antigos sem essas duas colunas (migrados com valores vazios). Para variantes diferentes, nomes locais e URLs devem ser distintos.
 
 Quando um arquivo local já existe e passa pela validação, o downloader pode reutilizá-lo, recalculando seu hash e atualizando os metadados, em vez de realizar outra requisição.
 

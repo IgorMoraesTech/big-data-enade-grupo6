@@ -21,6 +21,8 @@ FIELDS = (
     "nome_arquivo",
     "status_link",
     "status_local",
+    "modalidade",
+    "caderno",
 )
 
 VALID_LINK_STATUS = {"disponivel", "ausente", "quebrado", "nao_verificado"}
@@ -40,7 +42,9 @@ def load_manifest(path: Path = MANIFEST) -> list[dict[str, str]]:
             raise ValueError(f"Colunas inválidas: esperado {', '.join(FIELDS)}")
         rows = list(reader)
 
-    seen: set[tuple[str, str, str]] = set()
+    seen: set[tuple[str, str, str, str, str]] = set()
+    file_names: set[str] = set()
+    source_urls: set[str] = set()
 
     for line, row in enumerate(rows, start=2):
         if row["status_link"] not in VALID_LINK_STATUS:
@@ -60,7 +64,16 @@ def load_manifest(path: Path = MANIFEST) -> list[dict[str, str]]:
         ):
             raise ValueError(f"Metadados obrigatórios ausentes na linha {line}")
 
-        key = (row["ano"], row["curso"], row["tipo_documento"])
+        # A edição pode ter vários cadernos do mesmo curso e ano.
+        # Ambos os campos ficam vazios no acervo de 2023, que possui versão única.
+        modalidade = row["modalidade"].strip()
+        caderno = row["caderno"].strip()
+        if len(modalidade) > 80 or len(caderno) > 80:
+            raise ValueError(f"Modalidade/caderno excessivamente longo na linha {line}")
+        if any(ord(ch) < 32 for ch in modalidade + caderno):
+            raise ValueError(f"Modalidade/caderno inválido na linha {line}")
+        key = (row["ano"], row["curso"], row["tipo_documento"],
+               modalidade.casefold(), caderno.casefold())
         if key in seen:
             raise ValueError(
                 f"Documento duplicado no manifesto na linha {line}: {key}"
@@ -87,7 +100,17 @@ def load_manifest(path: Path = MANIFEST) -> list[dict[str, str]]:
         if not row["nome_arquivo"].strip():
             raise ValueError(f"Nome de arquivo obrigatório na linha {line}")
 
-        suffix = Path(row["nome_arquivo"]).suffix.lower().lstrip(".")
+        # Não permitir sobrescrever dois cadernos distintos com o mesmo nome.
+        filename = row["nome_arquivo"].strip()
+        if Path(filename).name != filename:
+            raise ValueError(f"Nome de arquivo deve ser simples na linha {line}")
+        if filename.casefold() in file_names:
+            raise ValueError(f"Nome de arquivo repetido na linha {line}: {filename}")
+        if row["url_oficial"] in source_urls:
+            raise ValueError(f"URL de documento repetida na linha {line}")
+        file_names.add(filename.casefold())
+        source_urls.add(row["url_oficial"])
+        suffix = Path(filename).suffix.lower().lstrip(".")
         if suffix != row["formato"]:
             raise ValueError(
                 f"Extensão incompatível com o formato na linha {line}"
