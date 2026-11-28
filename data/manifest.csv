@@ -1,4 +1,4 @@
-ano,curso,area,tipo_documento,formato,url_oficial,nome_arquivo,status_link,status_local,,
+ano,curso,area,tipo_documento,formato,url_oficial,nome_arquivo,status_link,status_local,modalidade,caderno
 2023,Enfermagem,Saúde,prova,pdf,https://riep.inep.gov.br/bitstreams/c54c9655-3ffe-4b4d-a5cc-dc02785b7af5/download,2023_PV_enfermagem.pdf,disponivel,baixado,,
 2023,Enfermagem,Saúde,gabarito,pdf,https://riep.inep.gov.br/bitstreams/5316f852-1dd4-45ef-8e1b-2d9a47429b10/download,2023_GB_enfermagem.pdf,disponivel,baixado,,
 2023,Enfermagem,Saúde,padrao_resposta,pdf,https://riep.inep.gov.br/bitstreams/f7b687b4-2997-4a72-b8a2-82bd476e0dac/download,2023_enfermagem.pdf,disponivel,baixado,,
