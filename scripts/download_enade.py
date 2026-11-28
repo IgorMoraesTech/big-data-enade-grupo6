@@ -28,6 +28,8 @@ CATALOG_FIELDS = (
     "tamanho_bytes",
     "metodo_obtencao",
     "data_registro_utc",
+    "modalidade",
+    "caderno",
 )
 USER_AGENT = "ENADE-Acervo-Downloader/1.0"
 MAX_DOWNLOAD_BYTES = 40 * 1024 * 1024
@@ -151,9 +153,16 @@ def read_catalog(path: Path) -> list[dict[str, str]]:
         return []
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
-        if tuple(reader.fieldnames or ()) != CATALOG_FIELDS:
+        columns = tuple(reader.fieldnames or ())
+        legacy = CATALOG_FIELDS[:-2]
+        if columns not in {CATALOG_FIELDS, legacy}:
             raise ValueError("Colunas inválidas no catálogo de downloads")
-        return list(reader)
+        rows = list(reader)
+        if columns == legacy:
+            for row in rows:
+                row["modalidade"] = ""
+                row["caderno"] = ""
+        return rows
 
 
 def write_catalog(rows: list[dict[str, str]], path: Path) -> None:
@@ -170,8 +179,9 @@ def write_catalog(rows: list[dict[str, str]], path: Path) -> None:
             temporary.unlink()
 
 
-def catalog_key(row: dict[str, str]) -> tuple[str, str, str]:
-    return row["ano"], row["curso"], row["tipo_documento"]
+def catalog_key(row: dict[str, str]) -> tuple[str, str, str, str, str]:
+    return (row["ano"], row["curso"], row["tipo_documento"],
+            row["modalidade"].strip().casefold(), row["caderno"].strip().casefold())
 
 
 def process_manifest(
@@ -250,6 +260,8 @@ def process_manifest(
                 "tamanho_bytes": str(metadata["tamanho_bytes"]),
                 "metodo_obtencao": method,
                 "data_registro_utc": datetime.now(timezone.utc).isoformat(),
+                "modalidade": row["modalidade"].strip(),
+                "caderno": row["caderno"].strip(),
             }
     finally:
         if owns_client:
@@ -257,7 +269,8 @@ def process_manifest(
 
     ordered_catalog = sorted(
         catalog_by_key.values(),
-        key=lambda item: (item["ano"], item["curso"], item["tipo_documento"]),
+        key=lambda item: (item["ano"], item["curso"], item["tipo_documento"],
+                          item["modalidade"], item["caderno"]),
     )
     write_catalog(ordered_catalog, catalog_path)
 
