@@ -7,7 +7,7 @@ Projeto acadêmico de processamento e pesquisa de questões do ENADE. **Protóti
 
 PDF oficial → Python → JSON → Kafka → Elasticsearch → API FastAPI/Redis → Interface web.
 
-O projeto inclui **login LDAP de laboratório** com estudantes e professores e proteção 403, mas **Kerberos SASL/GSSAPI ainda não está implementado**. As credenciais demonstrativas não são adequadas a produção.
+O projeto inclui **login LDAP de laboratório** com estudantes e professores e proteção 403. Um **laboratório separado de Kafka e MIT Kerberos** demonstrou autenticação real SASL/GSSAPI, mas o pipeline principal e Elasticsearch continuam **sem Kerberos** (RF22 incompleto). As credenciais demonstrativas não são adequadas a produção.
 A configuração local usa Kafka PLAINTEXT e Elasticsearch sem segurança, portanto
 **não deve ser exposta à internet**.
 
@@ -15,6 +15,7 @@ Documentos:
 - [Arquitetura e limitações](docs/ARCHITECTURE.md)
 - [Contrato de dados](docs/SCHEMA.md)
 - [Guia para colaborar](docs/TEAM.md)
+- [Experimento Kerberos isolado e limitações](docs/TP2-21-KERBEROS.md)
 - [Passos de validação](docs/VALIDATION.md)
 - [Estrutura do relatório](docs/REPORT_OUTLINE.md)
 - [Issues](https://github.com/IgorMoraesTech/big-data-enade-grupo6/issues)
