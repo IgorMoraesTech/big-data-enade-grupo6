@@ -1,0 +1,31 @@
+name: Kerberos GSSAPI Kafka (laboratorio isolado)
+on:
+  pull_request:
+    paths:
+      - 'infra/kerberos-lab/**'
+      - 'docker-compose.kerberos.yml'
+      - 'scripts/smoke_kerberos_gssapi.py'
+      - 'app/kafka_security.py'
+      - '.github/workflows/kerberos-lab.yml'
+  workflow_dispatch:
+
+jobs:
+  gssapi-kafka-real:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Conferir Compose dedicado e isolado
+        run: docker compose -f docker-compose.kerberos.yml config --quiet
+      - name: Subir KDC MIT e Kafka SASL/GSSAPI
+        run: docker compose -f docker-compose.kerberos.yml up --build -d kdc kafka-lab
+      - name: Testar ticket KDC, negação e round-trip Kafka com GSSAPI
+        run: docker compose -f docker-compose.kerberos.yml run --build --rm kerberos-client
+      - name: Estado e logs para diagnóstico sem keytabs
+        if: always()
+        run: |
+          docker compose -f docker-compose.kerberos.yml ps -a
+          docker compose -f docker-compose.kerberos.yml logs --no-color --tail=110 kdc kafka-lab
+      - name: Destruir volumes de segredos e serviços temporários
+        if: always()
+        run: docker compose -f docker-compose.kerberos.yml down -v --remove-orphans
