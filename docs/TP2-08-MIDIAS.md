@@ -32,3 +32,31 @@ Testes `tests/test_media_audit.py` geram **PDF sintético** (imagem raster, tabe
 **A etapa ainda não satisfaz integralmente RF04 / issue #8:** uma imagem ou diagrama não é convertido automaticamente para Mermaid; fórmulas gráficas não viram LaTeX; tabelas vetoriais podem ser detectadas incompletas; blocos podem apresentar ordem ou textos incorretos. Vetores, diagramas e figuras compostos apenas por desenhos não são capturados como `raster_image`. Sem acesso e revisão de exemplos de páginas oficiais relevantes, não declarar a conversão como validada. O frontend da #18 só apresenta sintaxes estruturadas **quando elas já estão presentes no conteúdo**.
 
 Próximo critério para fechar: executar o detector sobre PDFs oficiais 2023/2025, revisar visualmente candidatos com página e questão, confirmar ou corrigir tabelas/fórmulas/diagramas representativos e registrar erros. A avaliação das 50 questões segue com o Álvaro (#23), sem interferência desta ferramenta.
+
+## Auditoria de fontes oficiais 2023 — etapa integrada
+
+A ferramenta adicional `scripts/audit_official_media.py` usa o **mesmo extrator e manifesto** do pipeline (#6), identifica imagens raster, tabelas e pistas de fórmulas no PDF e registra, para cada candidato, curso, URL de origem, página física, retângulo em pontos, SHA-256 do arquivo e IDs das questões **que compartilham a página**. Quando houver várias questões na página, o vínculo continua apenas uma sugestão, não prova de correspondência semântica.
+
+Com as duas provas em `data/raw`:
+
+```bash
+python -m scripts.audit_official_media --output data/output/media_oficial_2023.json --previews-dir data/output/previews_2023
+python -m pytest -q tests/test_audit_official_media.py tests/test_media_audit.py
+```
+
+Também é possível executar **Actions → Auditoria de mídias ENADE oficiais (manual) → Run workflow**, que baixa as provas pelas URLs RIEP e publica o JSON de candidatos como artefato temporário (sem publicar PDFs ou recortes PNG). Limite de 3000 itens por PDF interrompe a execução se ultrapassado. A extração textual anterior, o gabarito e o JSONL do Álvaro não são modificados.
+
+### Estratégia de tratamento, com responsabilidade explícita
+
+- **Fórmulas**: quando texto matemático existe no PDF, preservar `raw_text` e página; só produzir LaTeX com conferência da expressão original. Se a fórmula estiver dentro de fotografia, a ferramenta registra imagem, mas não presume expressão.
+- **Tabelas**: o `find_tables()` sugere região/células; `markdown_candidate` é rascunho, sujeito a revisão de cabeçalhos, linhas, vazios, células mescladas e unidades. Não publicar tabela sem inspeção.
+- **Diagramas/fluxogramas**: guardar recorte e posição; converter manualmente em Mermaid somente se as relações, setas e rótulos puderem ser confirmados. **Fotografias, radiografias, gráficos e ilustrações não devem ser disfarçados de fluxograma Mermaid.**
+- **Modelos LLM/OCR**: esta etapa não utiliza. Custo de modelo por execução: zero; não há estimativa de taxa de erro de conversões que não foram realizadas.
+
+### Evidência e interpretação
+
+Os PDFs de Enfermagem e Fisioterapia 2023 foram obtidos via RIEP no pipeline oficial [Actions #46219440817](https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46219440817) com hashes registrados em `docs/TP2-07-INTEGRACAO-OFICIAL.md`. **A auditoria específica de mídia tem execução e artefatos próprios**: suas contagens só podem ser citadas após a execução do workflow de mídia.
+
+Caso de interesse: fotografias e imagens que acompanham questões não são recuperadas do JSONL textual, logo a simples presença do enunciado no Elasticsearch não equivale à questão visual completa. A auditoria procura justamente esses casos com referência à página para conferir no PDF.
+
+**Não fechar a #8 automaticamente** após o inventário: os critérios exigem exemplos reais revisados e conversão/registro de falhas. O JSON resultante contém `number_of_verified_conversions=0` e `human_revisions_recorded=0` até que exemplos tenham sido realmente validados.
