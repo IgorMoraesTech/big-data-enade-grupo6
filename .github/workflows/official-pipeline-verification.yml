@@ -9,6 +9,7 @@ on:
       - '.github/workflows/official-pipeline-verification.yml'
       - 'scripts/apply_curated_visual.py'
       - 'scripts/annotate_official_topics.py'
+      - 'scripts/repair_reviewed_2023.py'
       - 'scripts/extract_pdf.py'
       - 'scripts/extract_enade.py'
       - 'scripts/verify_official_pipeline.py'
@@ -63,10 +64,16 @@ jobs:
             --output "$RUNNER_TEMP/questoes_com_grafico_validado.jsonl" \
             --pdf data/raw/2023_PV_enfermagem.pdf \
             --report "$RUNNER_TEMP/auditoria_midia_verificada.json"
+      - name: Corrigir artefatos de cinco questões revisadas (RNF03)
+        run: |
+          python -m scripts.repair_reviewed_2023 \
+            --input "$RUNNER_TEMP/questoes_com_grafico_validado.jsonl" \
+            --output "$RUNNER_TEMP/questoes_com_artefatos_revisados.jsonl" \
+            --report "$RUNNER_TEMP/auditoria_reparo_extracao.json"
       - name: Associar objetos de conhecimento conferidos na prova (RF05)
         run: |
           python -m scripts.annotate_official_topics \
-            --input "$RUNNER_TEMP/questoes_com_grafico_validado.jsonl" \
+            --input "$RUNNER_TEMP/questoes_com_artefatos_revisados.jsonl" \
             --output "$RUNNER_TEMP/questoes_com_topicos_validados.jsonl" \
             --report "$RUNNER_TEMP/auditoria_topicos_validados.json"
       - name: Publicar relatório de auditoria (sem PDFs ou questões integrais)
@@ -77,6 +84,7 @@ jobs:
           path: |
             ${{ runner.temp }}/auditoria_integracao_2023.json
             ${{ runner.temp }}/auditoria_midia_verificada.json
+            ${{ runner.temp }}/auditoria_reparo_extracao.json
             ${{ runner.temp }}/auditoria_topicos_validados.json
           if-no-files-found: warn
           retention-days: 7
