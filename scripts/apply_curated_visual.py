@@ -87,7 +87,7 @@ def apply(questions: list[Question], markdown: str) -> tuple[list[Question], dic
         match = OPTION_E_END.search(original_e)
         if not match:
             raise ValueError(
-                "Alternativa E sem fechamento reconhecível; manter texto intacto. "
+                "Alternativa E mudou: sem fechamento reconhecível; manter texto intacto. "
                 f"Sufixo para diagnóstico: {original_e[-100:]!r}"
             )
         extra = original_e[match.end():].strip()
