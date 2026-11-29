@@ -3,6 +3,8 @@ name: Auditar pipeline oficial ENADE 2023 (manual)
 # Não roda em cada PR: o INEP pode bloquear runners externos.
 # Não converte indisponibilidade da fonte em falso sucesso de extração.
 on:
+  push:
+    branches: [ci/tp2-07-validacao-real]
   workflow_dispatch:
 
 jobs:
