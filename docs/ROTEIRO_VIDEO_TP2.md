@@ -1,6 +1,6 @@
 # TP2-26 — roteiro de vídeo demonstrativo (até 5 minutos)
 
-**Não gravado/publicado.** As duas questões transcritas de Enfermagem e Fisioterapia 2023 já estão versionadas em sample/real_questions.jsonl e foram indexadas no Docker E2E. Adapte o roteiro se algum passo não funcionar. Os resultados mostrados devem ser da execução real, não imagens simuladas. Deixe o Codespaces com porta 8000 **Private**; não publicar a porta 9200 do Elasticsearch.
+**Não gravado/publicado.** Para seguir **sem depender do ChatGPT**, consulte primeiro o [guia completo de gravação e solução de problemas](GUIA_GRAVACAO_SEM_CHATGPT.md). **A PR do Álvaro (#23) não é pré-requisito para demonstrar as funções disponíveis**, mas a revisão manual de 50 questões continua uma obrigação acadêmica independente e não pode ser declarada concluída antes de existir evidência. As duas questões transcritas de Enfermagem e Fisioterapia 2023 já estão versionadas em sample/real_questions.jsonl e foram indexadas no Docker E2E. Adapte o roteiro se algum passo não funcionar. Os resultados mostrados devem ser da execução real, não imagens simuladas. Deixe o Codespaces com porta 8000 **Private**; não publicar a porta 9200 do Elasticsearch.
 
 | Intervalo alvo | Tela e demonstração | Fala sugerida |
 |---|---|---|
