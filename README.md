@@ -2,6 +2,7 @@
 
 Projeto acadêmico de processamento e pesquisa de questões do ENADE. **Protótipo em desenvolvimento — não é a entrega final.**
 
+
 ## Fluxo
 
 PDF oficial → Python → JSON → Kafka → Elasticsearch → API FastAPI/Redis → Interface web.
@@ -53,6 +54,26 @@ curl "http://localhost:8000/api/questions?q=etica"
 
 A primeira busca tende a mostrar `cache_hit:false` e a seguinte,
 `cache_hit:true` se o Redis estiver disponível e o TTL não tiver expirado.
+
+## Teste de integração com questões transcritas do ENADE 2023
+
+O arquivo `sample/real_questions.jsonl` contém **duas questões transcritas** e vinculadas a PDFs oficiais (Enfermagem e Fisioterapia, 2023). Depois de subir o Compose, publique as duas via Kafka:
+
+```bash
+docker compose run --rm api python -m scripts.produce sample/real_questions.jsonl
+docker compose logs --tail=50 indexer
+curl 'http://localhost:8000/api/questions?q=%C3%A9tica&page_size=100'
+```
+
+O envio confirmado pelo produtor **não garante indexação imediata**; aguarde o consumidor processar os eventos. A consulta por `ética` deve recuperar os registros dos dois cursos. O teste de integração específico compara IDs, cursos, ano, URLs e páginas armazenadas, e verifica que a busca pública não retorna `answer`:
+
+```bash
+python -m pip install -r requirements.txt
+python scripts/smoke_real_questions.py
+```
+
+Este script usa a API em `127.0.0.1:8000` e requer Docker ativo e as duas questões já publicadas. A presença de duas questões transcritas **não comprova a precisão de 80 extrações** nem substitui a revisão manual de 50 questões (#23). O teste `scripts/smoke_ldap.py` usa ainda o registro **fictício** de `sample/example_question.json` e só deve ser executado após publicar esse exemplo.
+
 
 ## Extração de prova real (etapa exploratória)
 
@@ -122,7 +143,7 @@ entre serviços não foi implementado**.
 
 O artigo SBC em `docs/artigo_sbc_tp2.tex` compila em **6 páginas A4**
 no CI; falta revisar conteúdo final, contribuições e resultados das 50 questões.
-O vídeo de demonstração exigido pelo enunciado ainda **não foi gravado nem publicado**.
+O vídeo exigido pelo enunciado ainda **não foi gravado nem publicado**.
 Checklist e campos reais de entrega: [ENTREGA_TP2.md](docs/ENTREGA_TP2.md).
 A revisão textual da Sharon (#59) e a validação do Álvaro (#23)
 continuam independentes.
