@@ -24,9 +24,9 @@ Se o PDF estiver ausente, a execução falha: não simula uma prova nem afirma s
 
 ## Execução manual no GitHub
 
-Abrir **Actions → Auditar pipeline oficial ENADE 2023 (manual) → Run workflow**. O workflow baixa as duas provas oficiais pelo domínio INEP, executa o extrator e produz um artifact com **apenas** o relatório quando a auditoria passar. Bloqueio de acesso ao INEP gera falha explícita e não significa teste positivo.
+Abrir **Actions → Auditar pipeline oficial ENADE 2023 (manual) → Run workflow**. O workflow baixa as duas provas do repositório institucional RIEP pelos URLs do manifesto, executa o extrator e produz um artifact com **apenas** o relatório quando a auditoria passar. Bloqueios do servidor externo geram falha explícita.
 
-**Proveniência:** os URLs de download no workflow são do domínio INEP e os URLs do manifesto são bitstreams RIEP; não deduzir igualdade dos arquivos por terem o mesmo nome. O relatório informa hash SHA-256 do arquivo realmente processado e `origem_http_verificada_nesta_execucao=false`, pois o teste estrutural não atesta a origem HTTP por si só. Conferir equivalência com a fonte RIEP quando acessível.
+**Proveniência:** o workflow usa as URLs HTTPS RIEP do manifesto. O downloader registra os hashes dos bytes retornados via HTTP e o auditor registra os hashes dos PDFs processados. O campo `origem_http_verificada_nesta_execucao=false` é uma ressalva do **auditor isolado**, que não atesta o download por si só; combinar relatório e logs do passo de download para identificar a origem da execução. O hash não é autenticação criptográfica da instituição.
 
 ## Testes de regressão
 
@@ -40,3 +40,13 @@ Os testes usam **PDFs e enunciados fictícios**. Cobrem contagens, números, fon
 ## Fechamento da issue
 
 Fechar #7 somente depois de executar o fluxo com PDFs efetivamente oficiais, conferir o relatório de integridade e realizar inspeção de amostras de questão↔página↔gabarito. A revisão de 50 questões permanece com o Álvaro (#23), sem interferência desta alteração.
+
+## Evidência de execução real — 29/11/2026
+
+- [GitHub Actions #46219440817](https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46219440817), branch temporária de CI, conclusão **success**, artefato `auditoria-integracao-oficial-2023` (ID 15292294482, expira em 06/12/2026). A execução usou **PDFs efetivamente baixados das URLs RIEP do manifesto**, não PDFs de teste.
+- **Enfermagem**: `2023_PV_enfermagem.pdf`, 9.117.323 bytes, SHA-256 `41d267263ed395bda17ac07543fe54cb2a76dfbbdb3777f0da3d1a057176d0cc`.
+- **Fisioterapia**: `2023_PV_fisioterapia.pdf`, 8.932.646 bytes, SHA-256 `de34c0f531379814a7bb771041d430327756962af152cd71bf7336dffd3f3ec4`.
+- Ambos os hashes correspondem aos registros de `evidence/download_catalog.csv` previamente catalogados. O workflow conferiu **80 questões estruturadas**, **76 objetivas com gabarito**, **4 discursivas sem alternativa**, **0 anulações** e **0 revisões humanas**.
+- A tentativa anterior [run #46219392020](https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46219392020) usando o host `download.inep.gov.br` falhou por **ConnectionResetError** antes da extração; a execução RIEP sucedeu. Isso não deve ser omitido como se ambas as fontes tivessem sido acessíveis.
+
+**Limites:** a confirmação de contagem, fonte, páginas dentro do arquivo e letra correspondente ao gabarito **não mede acerto textual ou visual de cada extração**. Não afirmar 50 questões revisadas; essa validação humana continua na #23. O requisito de testes com exemplos reais conferidos manualmente da issue #7 permanece pendente até documentar a conferência visual das respostas em amostra representativa.
