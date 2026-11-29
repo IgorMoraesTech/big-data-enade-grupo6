@@ -17,7 +17,7 @@ MAX_CHARS = 16000
 ALLOWED = {
     "table_candidate": {"markdown"},
     "math_text_candidate": {"latex"},
-    "raster_image": {"preserve_original"},
+    "raster_image": {"preserve_original", "mermaid"},
 }
 
 
@@ -39,6 +39,13 @@ def check_format(kind: str, format_name: str, content: str) -> None:
     if format_name == "preserve_original":
         if content != "preserve_original":
             raise ValueError("Preservação exige marcador explícito")
+    elif format_name == "mermaid":
+        lines = [line.strip() for line in content.splitlines() if line.strip() and not line.lstrip().startswith("%%")]
+        if not lines or not re.fullmatch(r"(?:flowchart|graph)\\s+(?:LR|TD|TB)", lines[0]):
+            raise ValueError("Mermaid exige flowchart LR/TD/TB")
+        edge = re.compile(r"[A-Za-z][\\w-]*(?:\\[[^]\\n]{1,100}\\]|\\([^()\\n]{1,100}\\))?\\s*-->\\s*[A-Za-z][\\w-]*(?:\\[[^]\\n]{1,100}\\]|\\([^()\\n]{1,100}\\))?;?")
+        if len(lines) < 2 or len(lines) > 20 or any(not edge.fullmatch(line) for line in lines[1:]):
+            raise ValueError("Fluxograma fora do subconjunto suportado no frontend")
     elif format_name == "markdown":
         rows = [markdown_cells(line) for line in content.splitlines() if line.strip()]
         if len(rows) < 3 or len(rows[0]) < 2:
