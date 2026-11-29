@@ -1,0 +1,25 @@
+{
+  "edition": 2023,
+  "course": "Enfermagem",
+  "source_file": "2023_PV_enfermagem.pdf",
+  "source_pdf": "https://riep.inep.gov.br/bitstreams/c54c9655-3ffe-4b4d-a5cc-dc02785b7af5/download",
+  "source_sha256": "41d267263ed395bda17ac07543fe54cb2a76dfbbdb3777f0da3d1a057176d0cc",
+  "physical_pdf_page": 3,
+  "printed_question_number": 1,
+  "question_type": "objective",
+  "question_id_candidate": "e75240516d8e5dadb6a1944ebaaa15277bb3de95d5d471fc18626444a58db6b5",
+  "reviewed_visually": true,
+  "review_scope": "presenca, quantidade e posicao de tres fotografias na pagina oficial",
+  "verified_conversions": 0,
+  "image_annotations": [
+    {"id": "17634deaeae2908f01bc", "position": "superior_esquerda", "bbox_pt": [33.25, 169.53, 279.97, 280.65]},
+    {"id": "58c5e08b70750ac4c2eb", "position": "superior_direita", "bbox_pt": [286.95, 169.53, 533.67, 281.61]},
+    {"id": "f66a5e114bb9777c7428", "position": "inferior_centro", "bbox_pt": [122.08, 328.32, 444.85, 474.94]}
+  ],
+  "verification": {
+    "pdf_visual_page": "inspecionada na fonte institucional",
+    "detector_action_run": "https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46220281669",
+    "status": "posicoes_das_tres_imagens_conferidas_no_pdf",
+    "not_verified": "fidelidade de legenda, texto alternativo, conversao para LaTeX ou Mermaid, demais paginas"
+  }
+}

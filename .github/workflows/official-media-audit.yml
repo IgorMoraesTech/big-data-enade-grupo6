@@ -1,0 +1,50 @@
+name: Auditoria de mídias ENADE oficiais (manual)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  official-media:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependências
+        run: python -m pip install -r requirements.txt
+      - name: Baixar PDFs oficiais com rastreabilidade do catálogo
+        run: |
+          python - <<'PY'
+          import csv
+          from pathlib import Path
+          import httpx
+          from scripts.download_enade import download_file
+          with open("data/manifest.csv", encoding="utf-8", newline="") as handle:
+              rows = [r for r in csv.DictReader(handle) if
+                      r["tipo_documento"] == "prova" and r["ano"] == "2023"
+                      and r["curso"] in ("Enfermagem", "Fisioterapia")]
+          if len(rows) != 2 or {r["curso"] for r in rows} != {"Enfermagem", "Fisioterapia"}:
+              raise ValueError("Manifesto deve conter as duas provas 2023")
+          with httpx.Client(timeout=45, follow_redirects=True) as client:
+              for row in rows:
+                  info = download_file(client, row["url_oficial"],
+                      Path("data/raw") / row["nome_arquivo"], "pdf",
+                      retries=3, backoff=1.0)
+                  print(row["curso"], row["nome_arquivo"], info)
+          PY
+      - name: Auditar imagens e tabelas no conteúdo real
+        run: |
+          python -m scripts.audit_official_media \
+            --output "$RUNNER_TEMP/media_official_2023.json" \
+            --previews-dir "$RUNNER_TEMP/media_previews" \
+            --max-items 3000
+      - name: Publicar somente JSON de auditoria (sem PDFs/PNGs)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: media-official-2023-audit
+          path: ${{ runner.temp }}/media_official_2023.json
+          if-no-files-found: warn
+          retention-days: 7
