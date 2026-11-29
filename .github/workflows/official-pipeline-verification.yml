@@ -63,6 +63,12 @@ jobs:
             --output "$RUNNER_TEMP/questoes_com_grafico_validado.jsonl" \
             --pdf data/raw/2023_PV_enfermagem.pdf \
             --report "$RUNNER_TEMP/auditoria_midia_verificada.json"
+      - name: Associar objetos de conhecimento conferidos na prova (RF05)
+        run: |
+          python -m scripts.annotate_official_topics \
+            --input "$RUNNER_TEMP/questoes_com_grafico_validado.jsonl" \
+            --output "$RUNNER_TEMP/questoes_com_topicos_validados.jsonl" \
+            --report "$RUNNER_TEMP/auditoria_topicos_validados.json"
       - name: Publicar relatório de auditoria (sem PDFs ou questões integrais)
         if: always()
         uses: actions/upload-artifact@v4
@@ -71,5 +77,6 @@ jobs:
           path: |
             ${{ runner.temp }}/auditoria_integracao_2023.json
             ${{ runner.temp }}/auditoria_midia_verificada.json
+            ${{ runner.temp }}/auditoria_topicos_validados.json
           if-no-files-found: warn
           retention-days: 7
