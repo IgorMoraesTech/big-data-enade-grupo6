@@ -80,3 +80,15 @@ No PDF oficial [Enfermagem 2023](https://riep.inep.gov.br/bitstreams/c54c9655-3f
 A questão menciona explicitamente “texto e imagens”, de modo que a extração textual sem as fotografias não representa integralmente a questão. Não há fluxo de processo a ser convertido corretamente em Mermaid; a solução responsável é **manter a imagem original e sua referência**, eventualmente com uma descrição acessível revisada por pessoa. O registro manual observa a presença das três fotografias, **não** valida um texto alternativo, um mapeamento de cada retângulo ou a conversão semântica. A ferramenta agora emite separadamente as coordenadas dos candidatos raster dessa página para comparar com a inspeção visual.
 
 **Limite do progresso:** um exemplo real de página foi visualmente examinado, mas não completamos revisão/transformação de fórmulas, diagramas e tabelas. O relatório não atribui 113 conversões como corretas, e a issue #8 permanece aberta até as validações de exemplos representativos.
+
+### Correspondência de três fotografias verificada em execução real
+
+A [execução #46220281669](https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46220281669) executou o detector atualizado e identificou **exatamente 3 registros raster na página física 3 de Enfermagem**, todos com o ID candidato da questão objetiva 01. As regiões detectadas coincidem com a inspeção visual da página: duas fotografias acima, lado a lado, e uma centralizada abaixo. Arquivo detalhado de evidência: `evidence/media_enfermagem_2023_p3.json`.
+
+| Região observada no PDF | Retângulo em pontos PDF [x0, y0, x1, y1] | ID de mídia |
+|---|---|---|
+| Fotografia superior esquerda | [33.25, 169.53, 279.97, 280.65] | `17634deaeae2908f01bc` |
+| Fotografia superior direita | [286.95, 169.53, 533.67, 281.61] | `58c5e08b70750ac4c2eb` |
+| Fotografia inferior central | [122.08, 328.32, 444.85, 474.94] | `f66a5e114bb9777c7428` |
+
+**Validação manual limitada:** existência, quantidade e localização visual dos elementos na página oficial foram conferidas. **Não** foram validados significados exatos das fotografias, legendas digitais, substituição por descrição acessível ou conversão de fórmulas/diagramas. A ferramenta conserva `conversion_verified=false` e `human_revisions_recorded=0` porque essa inspeção de presença **não é** revisão da qualidade da extração textual ou de conversões semânticas.
