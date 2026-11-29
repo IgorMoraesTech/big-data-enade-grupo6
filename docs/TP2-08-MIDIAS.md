@@ -92,3 +92,31 @@ A [execução #46220281669](https://github.com/IgorMoraesTech/big-data-enade-gru
 | Fotografia inferior central | [122.08, 328.32, 444.85, 474.94] | `f66a5e114bb9777c7428` |
 
 **Validação manual limitada:** existência, quantidade e localização visual dos elementos na página oficial foram conferidas. **Não** foram validados significados exatos das fotografias, legendas digitais, substituição por descrição acessível ou conversão de fórmulas/diagramas. A ferramenta conserva `conversion_verified=false` e `human_revisions_recorded=0` porque essa inspeção de presença **não é** revisão da qualidade da extração textual ou de conversões semânticas.
+
+
+## Continuação #8: validação estrutural de propostas (não prova fidelidade)
+
+O novo script `scripts/validate_media_conversions.py` recebe o inventário produzido na auditoria oficial, os dois PDFs locais originais e propostas explícitas em JSON. Verifica SHA-256, número de páginas, URL institucional, ID de mídia, página física, retângulo dentro da página, unicidade e um subconjunto conservador de sintaxes de saída.
+
+Exemplo *fictício* de proposta JSON (substituir pelo ID real de mídia na auditoria e pelo conteúdo efetivamente transcrito após revisão): `[{"course":"Enfermagem","media_id":"ID_REAL","format":"markdown","content":"| A | B |\n| --- | --- |\n| 1 | 2 |"}]`.
+
+Comandos, após obter PDFs pelo fluxo oficial da #7 e inventário pela #73:
+
+```bash
+python -m scripts.validate_media_conversions \
+  --audit data/output/media_oficial_2023.json \
+  --proposals data/output/proposals.json \
+  --pdf-enfermagem data/raw/2023_PV_enfermagem.pdf \
+  --pdf-fisioterapia data/raw/2023_PV_fisioterapia.pdf \
+  --output data/output/media_proposals_checked.json
+python -m pytest -q tests/test_validate_media_conversions.py
+```
+
+- Tabelas: Markdown retangular com cabeçalho e separador; células mescladas ainda exigem correção humana.
+- Fórmulas: LaTeX proposto para texto matemático, sem alegar equivalência semântica por apenas checar delimitadores.
+- Diagramas: o formato Mermaid limitado a flowchart LR/TD/TB e setas simples pode ser proposto a partir de imagem raster, **mas não transforma fotografias em fluxogramas** nem prova relações.
+- Imagens não conversíveis podem ser marcadas `preserve_original`. O script não publica conteúdo convertido na busca.
+- Mesmo quando as verificações passam, a saída permanece `structural_validation_only`, `pending_visual_fidelity_review`, `conversion_verified=false` e zero conversões oficiais verificadas. A revisão visual da página original e a associação semântica questão/mídia continuam obrigatórias.
+- Testes unitários usam PDFs **sintéticos**. Nenhuma conversão real adicional foi afirmada; as 113 detecções oficiais da PR #73 continuam apenas candidatos, incluindo 98 heurísticas de tabela. Não houve LLM/OCR nesta etapa, custo de modelo zero e nenhuma taxa de erro de conversão real mensurada.
+
+A issue #8 continua aberta até que transcrições reais sejam confrontadas visualmente com páginas e questões específicas. Não confundir com a amostra de 50 questões da #23.
