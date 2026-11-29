@@ -129,3 +129,24 @@ Depois da auditoria oficial e da conversão validada do gráfico (ver docs/TP2-0
     python -m pytest -q tests/test_annotate_official_topics.py
 
 O fluxo **Actions → Auditar pipeline oficial ENADE 2023 (manual)** também verifica essa etapa em cada PR que modifica seus arquivos relevantes. Só considerar o processamento com PDFs reais confirmado depois de CI bem-sucedido, que publica apenas contagens e relatórios de auditoria.
+
+
+## Pós-processamento pontual de cinco falhas auditadas (RNF03)
+
+O CSV `evidence/validation_50_reviewed.csv` produzido pelo Álvaro documenta seis registros com divergências. A correção isolada da Enfermagem FG-03 foi validada pelo workflow oficial e está em `scripts/apply_curated_visual.py`. Os outros **cinco casos** foram implementados num **pós-processador opcional** `scripts/repair_reviewed_2023.py`, sem modificar o extrator principal:
+
+| Questão | Falha documentada | Ação restrita |
+| --- | --- | --- |
+| Enfermagem FG-01 e Fisioterapia FG-01, p.3 | Legenda da fotografia da FAO e conector PORQUE deslocados para depois da alternativa E | Restaurar conector entre afirmações I/II, preservar legenda em `context` e limpar somente a cauda comprovada da alternativa E |
+| Fisioterapia FG-03, p.5 | Rótulos do gráfico de vacinação associados incorretamente à alternativa E | Remover texto espúrio após o fechamento verificado, com referência explícita à imagem original |
+| Enfermagem CE-35, p.36 | Eixos e rótulos do gráfico de IMC associados incorretamente à alternativa E | Preservar resposta e indicar a localização do gráfico no PDF; não inventar equivalência semântica |
+| Fisioterapia CE-27, p.28 | Rótulos de pulso elétrico anexados à alternativa E | Idem; não confundir legenda de gráfico com resposta |
+
+Todas as regras exigem **URL exata da prova no RIEP, ano, curso, seção, número, tipo, página física, fechamento reconhecível da alternativa E e marcadores característicos da cauda inválida**. Divergências impedem escrita do arquivo; o original permanece intacto. Não se modifica gabarito, ID, outras alternativas ou questões não previstas. A etapa é idempotente.
+
+Após `scripts.apply_curated_visual`, executar:
+
+    python -m scripts.repair_reviewed_2023 --input data/output/questoes_com_grafico_validado.jsonl --output data/output/questoes_com_artefatos_revisados.jsonl --report data/output/auditoria_reparo_extracao.json
+    python -m pytest -q tests/test_repair_reviewed_2023.py
+
+O workflow oficial executa o mesmo pós-processamento com os PDFs reais e publica **contagens**, não os documentos integrais. Este reparo **não** reclassifica automaticamente os 44/50 da amostra original como 50/50; nova avaliação manual independente seria necessária. As figuras dos três casos com gráficos ainda exigem consulta às páginas originais.
