@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "docs/artigo_sbc_tp2.tex"
+      - "docs/sbc-template.sty"
       - ".github/workflows/sbc-article.yml"
   workflow_dispatch:
 
@@ -19,13 +20,9 @@ jobs:
           sudo apt-get update -qq
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             texlive-latex-base texlive-latex-recommended texlive-latex-extra \
-            texlive-lang-portuguese texlive-fonts-recommended poppler-utils curl
-      - name: Obter estilo SBC de fonte institucional
-        run: |
-          curl -fLSs --retry 3 --connect-timeout 20 \
-            https://www.sbgames.org/arquivos/Template_SBC/template-latex/sbc-template.sty \
-            -o docs/sbc-template.sty
-          test -s docs/sbc-template.sty
+            texlive-lang-portuguese texlive-fonts-recommended poppler-utils
+      - name: Conferir estilo SBC versionado no repositório
+        run: test -s docs/sbc-template.sty
       - name: Compilar e verificar limite de 12 páginas
         run: |
           cd docs
