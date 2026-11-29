@@ -8,7 +8,7 @@
 |---|---|---|
 | Repositório GitHub | Código, Compose, README, testes, workflows e histórico de PRs na branch main | Conferir acesso para professor e que nenhum segredo foi publicado |
 | Relatório SBC | docs/artigo_sbc_tp2.tex compila em **6 páginas A4** no GitHub Actions; modelo local SBC, cinco nomes preenchidos | Confirmar filiação/e-mails; atribuições reais; revisão da Sharon (#59); integrar dados da auditoria de 50 questões somente se existirem (#23); revisar PDF definitivo |
-| Vídeo (até 5 min) | Roteiro docs/ROTEIRO_VIDEO_TP2.md | **Gravar, publicar e verificar link**: não existe vídeo pronto comprovado |
+| Vídeo (até 5 min) | Pendente de comprovação | **Gravar, publicar e verificar link**: não existe vídeo pronto comprovado |
 | Execução do pipeline | Docker E2E, testes Python/Chromium, autenticação LDAP e recuperação Kafka aprovados | Apresentar somente comportamento observado e anexar referências corretas |
 | Cobertura ENADE | 8 PDFs catalogados de Enfermagem/Fisioterapia 2023; extração em lote documentou 80 registros estruturados, 76 objetivas + 4 discursivas | Não afirmar cobertura integral nem 50 questões auditadas; validação manual #23 pendente |
 | Kerberos e conteúdo visual | Opções de cliente Kafka GSSAPI e inventário de mídia candidatos disponíveis | KDC/handshake Kerberos **não demonstrados**; conversões multimídia complexas **não verificadas**; declarar no relatório |
@@ -20,7 +20,7 @@
 - [ ] **Relatório:** editar docs/artigo_sbc_tp2.tex com atribuições reais e dados acadêmicos confirmados; compilar via workflow Compilar artigo SBC; conferir **até 12 páginas**, texto, fontes, figuras, legibilidade e bibliografia. Baixar PDF definitivo do artefato do workflow.
 - [ ] **Revisão:** considerar arquivo separado docs/revisao_relatorio.md da Sharon (#59), quando submetido, sem inventar referências.
 - [ ] **Extração:** caso o Álvaro entregue dados da #23, conferir no CSV amostra de 50, páginas, auditoria humana, taxa e classificação de erros; adicionar ao relatório somente estatísticas calculadas a partir dessas revisões. Sem arquivo validado, declarar pendência.
-- [ ] **Vídeo:** capturar execução real, até **5min**, áudio compreensível, mostrar busca intercurso, cache/carrinho, LDAP HTTP 403 e evidências; publicar e testar acesso em janela anônima.
+- [ ] **Vídeo:** confirmar que o link entregue é acessível e que a demonstração não ultrapassa **5 minutos**, conforme enunciado.
 - [ ] **Links:** confirmar URL do GitHub e da versão final do PDF e do vídeo; não usar links de prévia temporária do GitHub Actions como entrega definitiva sem verificar expiração.
 - [ ] **Submissão:** um integrante abrir a plataforma da disciplina, anexar/colar os três entregáveis requeridos e verificar recibo/tela de confirmação **antes do prazo**.
 - [ ] **Confirmação:** registrar data e hora real, plataforma, integrante responsável e evidência de recebimento abaixo. Só então fechar a issue #27.
@@ -45,4 +45,4 @@
 4. Clientes Kafka possuem configuração SASL/GSSAPI, **mas KDC e Kerberos operacional entre serviços não foram implementados**. LDAP em rede de laboratório sem TLS não é segurança de produção.
 5. Métricas de latência e docs/s vêm de testes sintéticos e cenários controlados, não de medição distribuída em produção.
 
-**Instrução de coordenação:** não esperar o fechamento de todas as issues para preparar a gravação e a submissão. Relatar limites com transparência, mas reservar tempo suficiente para publicar o vídeo e enviar os materiais dentro do prazo.
+**Nota de submissão:** conferir os entregáveis efetivamente exigidos, seus links e o comprovante de envio dentro do prazo.
