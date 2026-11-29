@@ -22,11 +22,11 @@ Pedro Henrique Holanda De Oliveira Bezerra}
 \maketitle
 
 \begin{resumo}
-Este trabalho apresenta um protótipo acadêmico para ingestão, indexação e busca textual de questões do Exame Nacional de Desempenho dos Estudantes (ENADE). A arquitetura utiliza Python na estruturação dos registros, Apache Kafka para transporte de mensagens, Elasticsearch para indexação e recuperação, FastAPI para disponibilização de consultas, Redis para cache e seleção de questões e OpenLDAP para autenticação experimental por perfil. Testes automatizados demonstraram publicação e recuperação de duas questões oficiais transcritas de Enfermagem e Fisioterapia (2023), além de idempotência, recuperação de um consumidor após reinício e encaminhamento de mensagens inválidas a uma fila de erros. Um ensaio controlado com 80 registros sintéticos observou redução do atraso de consumo Kafka de 80 para zero, com 80 documentos indexados em 6,332 segundos (12,634 documentos/s, incluindo reinício e observação). Medidas de latência HTTP com 30 consultas por cenário também foram registradas, mas a comparação de cache não isolou a variável de interesse. A extração de PDFs complexos e a revisão manual de 50 questões ainda não foram validadas integralmente; Kerberos também não foi implementado. O estudo apresenta resultados reproduzíveis e as limitações de um laboratório de nó único.
+Este trabalho apresenta um protótipo acadêmico para ingestão, indexação e busca textual de questões do Exame Nacional de Desempenho dos Estudantes (ENADE). A arquitetura utiliza Python na estruturação dos registros, Apache Kafka para transporte de mensagens, Elasticsearch para indexação e recuperação, FastAPI para disponibilização de consultas, Redis para cache e seleção de questões e OpenLDAP para autenticação experimental por perfil. Testes automatizados demonstraram publicação e recuperação de duas questões oficiais transcritas de Enfermagem e Fisioterapia (2023), além de idempotência, recuperação de um consumidor após reinício e encaminhamento de mensagens inválidas a uma fila de erros. Um ensaio controlado com 80 registros sintéticos observou redução do atraso de consumo Kafka de 80 para zero, com 80 documentos indexados em 6,983 segundos (11,456 documentos/s, incluindo reinício e observação). Medidas de latência HTTP com 30 consultas por cenário também foram registradas, mas a comparação de cache não isolou a variável de interesse. A extração de PDFs complexos e a revisão manual de 50 questões ainda não foram validadas integralmente; Kerberos também não foi implementado. O estudo apresenta resultados reproduzíveis e as limitações de um laboratório de nó único.
 \end{resumo}
 
 \begin{abstract}
-This paper presents an academic prototype for ingesting, indexing, and searching questions from Brazil's ENADE examination. Python structures the records, Apache Kafka transports messages, Elasticsearch indexes and retrieves the data, FastAPI exposes search endpoints, Redis provides caching and question collections, and OpenLDAP supports experimental role-based authentication. Automated tests demonstrated publishing and retrieving two manually transcribed official questions from Nursing and Physiotherapy (2023), along with idempotent indexing, consumer restart recovery, and dead-letter routing. In a controlled experiment with 80 synthetic records, Kafka consumer lag decreased from 80 to zero; all 80 documents became indexed within 6.332 seconds (12.634 documents/s, including restart and observation). HTTP latency was measured over 30 requests per scenario, but the cache comparison did not isolate cache reuse alone. Complex PDF extraction, manual validation of 50 questions, and Kerberos authentication remain incomplete. Results and limitations are reported without extrapolating laboratory measurements to full-scale workloads.
+This paper presents an academic prototype for ingesting, indexing, and searching questions from Brazil's ENADE examination. Python structures the records, Apache Kafka transports messages, Elasticsearch indexes and retrieves the data, FastAPI exposes search endpoints, Redis provides caching and question collections, and OpenLDAP supports experimental role-based authentication. Automated tests demonstrated publishing and retrieving two manually transcribed official questions from Nursing and Physiotherapy (2023), along with idempotent indexing, consumer restart recovery, and dead-letter routing. In a controlled experiment with 80 synthetic records, Kafka consumer lag decreased from 80 to zero; all 80 documents became indexed within 6.983 seconds (11.456 documents/s, including restart and observation). HTTP latency was measured over 30 requests per scenario, but the cache comparison did not isolate cache reuse alone. Complex PDF extraction, manual validation of 50 questions, and Kerberos authentication remain incomplete. Results and limitations are reported without extrapolating laboratory measurements to full-scale workloads.
 \end{abstract}
 
 \section{Introdução}
@@ -58,9 +58,33 @@ O ambiente de laboratório é iniciado por Docker Compose com um broker Kafka em
 \section{Coleta, Estruturação e Rastreabilidade}
 O contrato das questões registra identificador, ano, curso, área, seção (formação geral ou componente específico), tipo, número, enunciado, contexto, alternativas, resposta opcional, indicação de anulação, competências, objetos de conhecimento, URL da fonte e páginas. O identificador estável é produzido por SHA-256 sobre informações de origem e identidade da questão. Esse mecanismo permite reenvio sem multiplicar documentos com o mesmo ID.
 
-O inventário integrado ao repositório registra oito documentos de Enfermagem e Fisioterapia, edição 2023: provas, gabaritos, padrões de resposta e diretrizes. A atualização do PR \#52, já integrada à branch principal, registrou a presença local de oito PDFs e a geração de dois arquivos JSONL correspondentes às duas provas, totalizando \textbf{76 registros candidatos} (38 por curso). Esses números foram informados e documentados na execução local do colaborador; os PDFs não são versionados, e os testes CI não reproduzem a conferência de sua integridade ou a fidelidade da extração. Nenhum desses candidatos equivale a uma questão auditada.
+O inventário de Enfermagem e Fisioterapia, edição 2023, contém oito documentos: provas, gabaritos, padrões de resposta e diretrizes. A execução do extrator nas duas provas gerou \textbf{80 registros estruturados} (76 questões objetivas e quatro discursivas). Além dos testes sintéticos, a auditoria automatizada com PDFs efetivamente baixados do repositório institucional RIEP, na execução \url{https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46219440817}, verificou os hashes dos dois PDFs, a rastreabilidade das páginas, a unicidade dos identificadores e o vínculo de 76 respostas objetivas; as quatro questões discursivas permaneceram sem alternativa. Essa auditoria não confere a fidelidade integral do texto nem constitui revisão humana de 50 questões.
 
-O extrator baseado em PyMuPDF é heurístico. Ele identifica cabeçalhos e alternativas, mas diagramação multicoluna, mídia, tabelas e questões discursivas ainda exigem revisão. O PR \#51 aprimorou o reconhecimento de alternativas e seções com testes em PDFs \textbf{sintéticos}. Apesar de existirem 76 candidatos locais, o procedimento de revisão de qualidade ainda não foi aplicado à amostra mínima. O protocolo do PR \#49 seleciona 25 questões objetivas por curso, totalizando 50, com campos para comparação humana. \textbf{Até a consolidação deste texto, não havia 50 revisões humanas registradas}; logo, não se declara precisão de extração.
+
+\begin{table}[ht]
+\centering
+\caption{Recorte 2023: documentos catalogados e registros extraídos.}
+\label{tab:acervo}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Curso & PDFs catalogados & Objetivas & Discursivas\\
+\midrule
+Enfermagem & 4 & 38 & 2\\
+Fisioterapia & 4 & 38 & 2\\
+\midrule
+Total & 8 & 76 & 4\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A Tabela~\ref{tab:acervo} descreve apenas o recorte de duas provas, não o acervo integral do ENADE. As 80 linhas satisfazem o contrato JSON, mas o número de registros válidos sintaticamente não é uma medida de precisão de extração.
+
+O extrator baseado em PyMuPDF é heurístico. Ele identifica cabeçalhos e alternativas, mas diagramação multicoluna, mídia, tabelas e questões discursivas ainda exigem revisão. Testes com PDFs \textbf{sintéticos} verificam aspectos de segmentação; testes com PDFs oficiais confirmam estrutura, não acerto semântico de todas as questões. O protocolo de revisão prevê 25 questões por curso, totalizando 50, com campos para comparação humana. \textbf{Até a consolidação deste texto, não havia 50 revisões humanas registradas}; portanto, não se calcula precisão de extração.
+
+
+
+Para mídia não textual (RF04), a auditoria sobre as duas provas oficiais de 2023 examinou 80 páginas e gerou \textbf{113 candidatos visuais}: 15 imagens raster e 98 candidatos heurísticos a tabelas. Em 111 casos, havia pelo menos uma questão extraída na mesma página; isso não comprova associação exata de imagem a questão nem conversão correta. A inspeção da questão 01 de Enfermagem, página física 3, confirmou três fotografias que não podem ser substituídas fielmente por um fluxograma Mermaid. Uma tabela real na página de instruções de Enfermagem foi transcrita manualmente em Markdown com perda da mesclagem de células, registrada separadamente. Os testes de sintaxe e integridade das propostas não validam equivalência visual. Não há taxa medida de fidelidade de fórmulas, tabelas e diagramas; RF04 permanece parcialmente atendido.
 
 \section{Mensageria e Indexação}
 O produtor Python verifica registros pelo modelo Pydantic antes da publicação. Utiliza confirmação de entrega Kafka (\texttt{acks=all}). O consumidor valida cada mensagem, indexa por ID determinístico e confirma o offset somente após a indexação, dentro das condições do laboratório. Em caso de payload inválido, encaminha a mensagem à \textit{dead-letter queue} (DLQ). Falhas transitórias do Elasticsearch permitem reprocessamento após reinício.
@@ -84,7 +108,7 @@ Um servidor OpenLDAP demonstrativo autentica perfis de estudante e professor, cu
 As medições foram realizadas em executores temporários do GitHub Actions com os serviços Docker. Um primeiro conjunto mediu latência HTTP de 30 consultas sequenciais por cenário, sobre uma questão \textbf{fictícia} de teste. O segundo conjunto mediu drenagem de fila Kafka durante reinício do consumidor, usando 80 documentos \textbf{sintéticos}. Nenhum desses resultados representa diretamente um corpus oficial em larga escala.
 
 \subsection{Latência HTTP e comportamento do cache}
-A Tabela~\ref{tab:latencia} apresenta valores extraídos dos logs da execução \url{https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46103160249}. No cenário reutilizado, 29 das 30 consultas foram atendidas pelo cache; no outro, o termo de busca foi modificado em cada requisição, evitando reutilização da chave.
+A Tabela~\ref{tab:latencia} apresenta valores documentados na execução mais recente de referência \url{https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46202793628}, também registrados em \texttt{docs/TP2-24-METRICS.md}. No cenário reutilizado, 29 das 30 consultas foram atendidas pelo cache; no outro, o termo de busca foi modificado em cada requisição, evitando reutilização da chave.
 
 \begin{table}[ht]
 \centering
@@ -96,10 +120,9 @@ A Tabela~\ref{tab:latencia} apresenta valores extraídos dos logs da execução 
 Métrica & Repetida & Termos distintos\\
 \midrule
 Hits Redis & 29/30 & 0/30\\
-Média & 2,050 & 9,807\\
-p50 & 1,512 & 9,359\\
-p95 & 2,699 & 11,859\\
-p99 & 11,452 & 17,041\\
+p50 & 2,413 & 11,184\\
+p95 & 3,325 & 14,358\\
+p99 & 12,605 & 18,698\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -107,23 +130,23 @@ p99 & 11,452 & 17,041\\
 Como as consultas variam entre os cenários, a diferença não pode ser atribuída \textbf{exclusivamente} ao cache. A amostra é pequena para inferência robusta, sobretudo para p99. Os valores em milissegundos descrevem tempo HTTP; não devem ser confundidos com documentos indexados por segundo.
 
 \subsection{Kafka: atraso e recuperação do consumidor}
-No teste de recuperação \url{https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46115937123}, o consumidor foi interrompido, foram publicadas 80 mensagens sintéticas e observou-se atraso de 80 mensagens. Após o reinício, o atraso retornou a zero e todos os 80 documentos ficaram visíveis no Elasticsearch em 6,332 segundos. A vazão observada foi:
+No ensaio de recuperação atualizado \url{https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46202793628}, o consumidor foi interrompido, foram publicadas 80 mensagens sintéticas e observou-se atraso de 80 mensagens. Após o reinício, o atraso retornou a zero e todos os 80 documentos ficaram visíveis no Elasticsearch em 6,983 segundos. A vazão observada foi:
 
 \begin{equation}
-\frac{80\ \mathrm{documentos}}{6{,}332\ \mathrm{s}}
-= 12{,}634\ \mathrm{documentos/s}.
+\frac{80\ \mathrm{documentos}}{6{,}983\ \mathrm{s}}
+= 11{,}456\ \mathrm{documentos/s}.
 \end{equation}
 
 Essa medida inclui inicialização do contêiner, sondagens e confirmação de visibilidade; é uma taxa de recuperação do lote, \textbf{não} capacidade máxima sustentada de ingestão. O teste de DLQ demonstrou encaminhamento de mensagem inválida sem impedir o processamento posterior, mas não avaliou perda de infraestrutura física ou tolerância a indisponibilidade de host.
 
 \subsection{Lacunas de avaliação}
-Permanecem pendentes a auditoria manual das 50 questões, medições repetidas de ingestão com corpus oficial, avaliação quantitativa de erros de segmentação e experimentos com lotes mais amplos. O relatório não substitui esses resultados por estimativas.
+Permanecem pendentes a auditoria manual das 50 questões, medições repetidas de ingestão com corpus oficial, avaliação quantitativa de erros de segmentação, validação da fidelidade de mídia não textual e experimentos com lotes mais amplos. O relatório não substitui esses resultados por estimativas.
 
 \section{Gargalos, Decisões e Lições Aprendidas}
 A extração de PDFs constitui o principal risco de qualidade: colunas, tabelas e conteúdo visual dificultam a associação correta entre número, texto, alternativas e páginas. A estratégia adotada foi manter a origem rastreável e exigir revisão humana antes de relatar acurácia. A comparação de cache mostrou a importância de desenhos experimentais controlados, em que somente uma variável seja alterada. A topologia de nó único reduz recursos necessários à demonstração, mas limita disponibilidade, segurança e generalização dos resultados.
 
 \section{Conclusão}
-O protótipo integra Kafka, Elasticsearch, FastAPI, Redis, interface web e OpenLDAP de laboratório. Os testes verificaram fluxo de mensagens, buscas textuais com duas questões oficiais transcritas, filtros, exportações, idempotência, DLQ, recuperação do consumidor e controle de acesso demonstrativo. As medições apresentadas são de execuções controladas sobre pequenas cargas sintéticas e não comprovam desempenho em escala. Os próximos passos incluem validar 50 questões contra os PDFs originais, ampliar o acervo com identificação adequada de cadernos e versões, repetir benchmarks controlados, completar o relatório e registrar as limitações de Kerberos e segurança.
+O protótipo integra Kafka, Elasticsearch, FastAPI, Redis, interface web e OpenLDAP de laboratório. Os testes verificaram fluxo de mensagens, buscas textuais com duas questões oficiais transcritas, filtros, exportações, idempotência, DLQ, recuperação do consumidor e controle de acesso demonstrativo. As medições apresentadas são de execuções controladas sobre pequenas cargas sintéticas e não comprovam desempenho em escala. Os próximos passos incluem validar 50 questões contra os PDFs originais, ampliar o acervo com identificação adequada de cadernos e versões, verificar conversões de mídia com fontes oficiais e repetir benchmarks controlados. Kerberos e segurança de produção permanecem não comprovados.
 
 \section{Contribuições e Uso de IA}
 \textbf{[PENDENTE: confirmar atribuições individuais antes da submissão.]} Os autores listados no cabeçalho são os cinco integrantes informados pelo grupo; as contribuições técnicas de cada integrante devem ser confirmadas na versão final. O histórico GitHub atribui a \texttt{alvin-silvaM} o inventário inicial e questões oficiais (PR \#43) e a \texttt{IgorMoraesTech} grande parte da integração de infraestrutura, busca, testes, interface e documentação. Não inferir participação de outros integrantes sem confirmação.
