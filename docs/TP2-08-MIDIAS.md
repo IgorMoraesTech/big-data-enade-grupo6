@@ -120,3 +120,7 @@ python -m pytest -q tests/test_validate_media_conversions.py
 - Testes unitários usam PDFs **sintéticos**. Nenhuma conversão real adicional foi afirmada; as 113 detecções oficiais da PR #73 continuam apenas candidatos, incluindo 98 heurísticas de tabela. Não houve LLM/OCR nesta etapa, custo de modelo zero e nenhuma taxa de erro de conversão real mensurada.
 
 A issue #8 continua aberta até que transcrições reais sejam confrontadas visualmente com páginas e questões específicas. Não confundir com a amostra de 50 questões da #23.
+
+### Primeiro caso real transcrito com limitação documentada
+
+O arquivo [`evidence/media_table_enfermagem_2023_p1.md`](../evidence/media_table_enfermagem_2023_p1.md) registra uma transcrição **manual** para Markdown da tabela de distribuição das questões na **página física 1** do PDF oficial de Enfermagem 2023. Foram conferidos visualmente os rótulos, valores e agrupamentos. Como a tabela usa células mescladas para 25% e 75%, os valores foram repetidos em cada linha na normalização Markdown; portanto não existe fidelidade visual plena. **Essa página é de instruções, não uma questão**, e o exemplo ainda não atravessou o portão automatizado de candidatos — não promove os 98 possíveis candidatos a tabela à condição de tabelas verificadas. Outros exemplos oficiais em questões (fórmulas/diagramas) continuam pendentes.
