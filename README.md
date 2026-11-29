@@ -1,6 +1,6 @@
 # Big Data — Buscador de Questões ENADE (Grupo 6)
 
-Projeto acadêmico de processamento e pesquisa de questões do ENADE. **Protótipo em desenvolvimento — não é a entrega final.**
+Projeto acadêmico de processamento e pesquisa de questões do ENADE. **Protótipo funcional de laboratório**, com limitações de acervo histórico, mídia complexa e segurança Kerberos explicitadas nas evidências.
 
 
 ## Fluxo
@@ -122,14 +122,27 @@ python -m pip install -r requirements.txt
 python -m pytest -q
 ```
 
+## Transcrição manual de um gráfico oficial (RF04, exemplo limitado)
+
+A questão 03 de Enfermagem 2023 tem um gráfico de vacinação com sete imunizantes
+em cinco anos. Uma tabela Markdown foi transcrita e conferida visualmente na
+[página 5 da prova oficial](https://riep.inep.gov.br/bitstreams/c54c9655-3ffe-4b4d-a5cc-dc02785b7af5/download#page=5).
+A versão opcional de pós-processamento só aplica a tabela ao `context` da questão
+quando o PDF de origem possui o hash esperado. O frontend renderiza tabelas Markdown
+existentes no `context`; outras imagens e gráficos permanecem sem conversão.
+Veja os comandos e as ressalvas em [TP2-08-MIDIAS.md](docs/TP2-08-MIDIAS.md).
+
 ## Estado e escopo
 
 A integração Docker ponta a ponta, a recuperação Kafka, o login OpenLDAP com
 HTTP 403 e o cache Redis possuem testes automatizados no GitHub Actions.
 O inventário restrito inclui **8 documentos de Enfermagem e Fisioterapia 2023**.
 O extrator da issue #6 produziu **80 registros estruturados** (76 objetivas e
-4 discursivas) nas duas provas; isso **não comprova 80 questões revisadas**
-nem a avaliação manual de 50 questões exigida na issue #23.
+4 discursivas) nas duas provas; isso **não comprova 80 questões revisadas**.
+A issue #23 foi concluída com uma **amostra de 50 questões objetivas revisadas**
+(25 por curso), das quais **44/50 (88%)** foram marcadas integralmente corretas
+segundo a conferência humana documentada na [validação](docs/VALIDACAO_50.md).
+A amostra não valida discursivas, imagens, gabaritos nem outras edições.
 A associação de gabaritos oficiais está implementada em etapa separada,
 sem publicação de respostas na busca pública.
 
@@ -141,12 +154,11 @@ Markdown, LaTeX/MathML e Mermaid; mídia complexa não foi validada integralment
 Os clientes Kafka têm configuração opcional GSSAPI, **mas Kerberos operacional
 entre serviços não foi implementado**.
 
-O artigo SBC em `docs/artigo_sbc_tp2.tex` compila em **6 páginas A4**
-no CI; falta revisar conteúdo final, contribuições e resultados das 50 questões.
-O vídeo exigido pelo enunciado ainda **não foi gravado nem publicado**.
+O artigo SBC em `docs/artigo_sbc_tp2.tex` compila em **7 páginas A4**
+com dados acadêmicos e a auditoria de 50 questões incorporados. A revisão editorial
+da Sharon (#59) permanece independente e pendente; o envio final dos entregáveis
+deve ser confirmado na plataforma da disciplina.
 Checklist e campos reais de entrega: [ENTREGA_TP2.md](docs/ENTREGA_TP2.md).
-A revisão textual da Sharon (#59) e a validação do Álvaro (#23)
-continuam independentes.
 
 **Não afirmar** que RF01 (acervo integral), RF04 (conversão complexa),
 RF22 (Kerberos) ou as metas de escala foram integralmente cumpridos.
