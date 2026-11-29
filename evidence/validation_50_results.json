@@ -1,0 +1,44 @@
+{
+  "status": "50_revisoes_registradas",
+  "method": "Comparação manual declarada por revisor para cada campo",
+  "total": 50,
+  "por_curso": {
+    "Enfermagem": 25,
+    "Fisioterapia": 25
+  },
+  "acertos_por_campo": {
+    "numero_ok": {
+      "corretos": 50,
+      "total": 50,
+      "taxa": 1.0
+    },
+    "secao_ok": {
+      "corretos": 50,
+      "total": 50,
+      "taxa": 1.0
+    },
+    "tipo_ok": {
+      "corretos": 50,
+      "total": 50,
+      "taxa": 1.0
+    },
+    "enunciado_ok": {
+      "corretos": 48,
+      "total": 50,
+      "taxa": 0.96
+    },
+    "alternativas_ok": {
+      "corretos": 44,
+      "total": 50,
+      "taxa": 0.88
+    },
+    "paginas_ok": {
+      "corretos": 50,
+      "total": 50,
+      "taxa": 1.0
+    }
+  },
+  "registros_totalmente_corretos": 44,
+  "taxa_registro_integral": 0.88,
+  "limitacoes": "Depende da auditoria humana real; não avalia questões discursivas, imagens ou gabaritos"
+}

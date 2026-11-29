@@ -1,60 +1,100 @@
-# Protocolo de avaliação: 50 questões ENADE 2023
+# Avaliação da qualidade da extração: 50 questões ENADE 2023
 
-**Estado da evidência: 0/50 revisões humanas registradas.** Este arquivo e o CSV são um plano, **não resultados medidos**.
+## 1. Objetivo e escopo
 
-## Amostra e fontes
+Esta avaliação mede a qualidade da extração de questões objetivas de duas provas oficiais do ENADE 2023, confrontando os registros JSONL produzidos pelo extrator com as páginas dos PDFs originais.
 
-- 25 questões objetivas de Enfermagem 2023 e 25 de Fisioterapia 2023 (50 registros).
-- Provas oficiais: [Enfermagem](https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_enfermagem.pdf) e [Fisioterapia](https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_fisioterapia.pdf).
-- Intervalos: questões objetivas 01–09 (FG) e 10–38 (CE). D1/D2 (discursivas) estão excluídas, assim como o questionário de percepção, que reutiliza números de 01 a 09.
-- Seleção sistemática e não aleatória de 25 números por curso, espalhada ao longo da prova; não extrapolar resultados para outras edições/cursos.
-- **Páginas físicas não foram preenchidas** porque exigem verificação nos PDFs originais.
+A amostra contém 50 questões: 25 de Enfermagem e 25 de Fisioterapia. A seleção é sistemática, distribuída ao longo da prova, e não aleatória. Portanto, os resultados descrevem somente esta amostra e não devem ser generalizados para todos os cursos, edições ou tipos de questão do ENADE.
 
-## Pré-processamento automático das fontes oficiais
+Foram avaliados seis campos: número da questão, seção, tipo, enunciado, alternativas e páginas de origem. A revisão foi realizada manualmente por um revisor, em cinco blocos de dez questões, com duração aproximada de 1h40min. Não houve questão declarada como impossível de avaliar.
 
-O comando abaixo baixa diretamente do INEP as provas de Enfermagem e Fisioterapia 2023, confere a assinatura `%PDF-`, abre os PDFs com PyMuPDF e registra tamanho, número de páginas e hash SHA-256. Os arquivos são armazenados em `data/raw/` e permanecem fora do Git.
+## 2. Fontes e rastreabilidade
 
-```bash
-python -m scripts.prepare_50_sources --download
-```
+Foram utilizadas as seguintes provas oficiais:
 
-Para analisar PDFs oficiais **já baixados**, sem fazer novo download:
+| Curso | PDF oficial | Tamanho | Páginas | SHA-256 |
+|---|---|---:|---:|---|
+| Enfermagem | [2023_PV_enfermagem.pdf](https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_enfermagem.pdf) | 9.117.323 bytes | 40 | `41d267263ed395bda17ac07543fe54cb2a76dfbbdb3777f0da3d1a057176d0cc` |
+| Fisioterapia | [2023_PV_fisioterapia.pdf](https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_fisioterapia.pdf) | 8.932.646 bytes | 40 | `de34c0f531379814a7bb771041d430327756962af152cd71bf7336dffd3f3ec4` |
+
+As extrações comparadas foram `data/output/2023_enfermagem.jsonl` e `data/output/2023_fisioterapia.jsonl`. Cada arquivo contém 40 registros: 38 objetivos e 2 discursivos. A amostra auditada, entretanto, contém somente questões objetivas, conforme o plano de validação.
+
+Os arquivos `evidence/validation_50_source_report.json` e `evidence/validation_50_reviewed.csv` preservam, respectivamente, os dados de integridade das fontes e os registros da conferência humana. O relatório de fontes é produzido na etapa de preparação automática e mantém `human_reviews_completed=0` por projeto; ele não é a contagem da auditoria concluída. A contagem final de revisões está no resultado gerado pelo comando de validação.
+
+## 3. Procedimento de avaliação
+
+Para cada uma das 50 questões, o revisor localizou o item no PDF oficial e confrontou-o com o registro correspondente no JSONL. Foram conferidos:
+
+1. **Número:** associação ao número correto da questão.
+2. **Seção:** classificação em Formação Geral (FG) ou Componente Específico (CE).
+3. **Tipo:** classificação como questão objetiva.
+4. **Enunciado:** integridade do texto, ordem, contexto e associação à questão.
+5. **Alternativas:** presença, integridade e associação das alternativas A–E.
+6. **Páginas:** correspondência entre as páginas físicas registradas e aquelas em que a questão aparece no PDF.
+
+Cada campo recebeu `certo` ou `errado`. Divergências foram descritas na coluna de observações e categorizadas. As páginas candidatas geradas automaticamente não foram tratadas como confirmação: a página física foi conferida durante a revisão.
+
+A conferência foi feita em cinco blocos de dez questões. O tempo total informado foi de aproximadamente 1h40min. O revisor informou não ter encontrado questão impossível de avaliar.
+
+## 4. Resultados
+
+O script `scripts/validation_50.py` foi executado sobre a planilha preenchida e gerou `evidence/validation_50_results.json`. O resultado registra 50 revisões, distribuídas igualmente entre os dois cursos.
+
+| Campo | Acertos | Total | Taxa |
+|---|---:|---:|---:|
+| Número | 50 | 50 | 100% |
+| Seção | 50 | 50 | 100% |
+| Tipo | 50 | 50 | 100% |
+| Enunciado | 48 | 50 | 96% |
+| Alternativas | 44 | 50 | 88% |
+| Páginas | 50 | 50 | 100% |
+| Registro integral (seis campos simultaneamente corretos) | 44 | 50 | 88% |
+
+A taxa por campo corresponde ao número de registros marcados como corretos naquele campo dividido por 50. A taxa de registro integral considera correta somente a questão cujos seis campos foram avaliados como corretos.
+
+Os resultados indicam desempenho elevado na identificação do número, seção, tipo e páginas dentro desta amostra. As principais divergências observadas concentraram-se nas alternativas e, em menor quantidade, no enunciado.
+
+## 5. Erros observados
+
+Foram identificadas seis questões com pelo menos um campo incorreto:
+
+- **Enfermagem, questão 01:** o conector “PORQUE” e uma legenda de imagem não foram mantidos no enunciado e apareceram no final da alternativa E. As alternativas A–D foram consideradas corretas.
+- **Fisioterapia, questão 01:** apresentou a mesma ocorrência observada na questão 01 de Enfermagem. Também foi anotada uma colisão de numeração com o registro discursivo D1, que recebeu `number=1`; essa colisão está fora dos seis campos medidos.
+- **Enfermagem, questão 03:** texto e rótulos associados ao gráfico de vacinação foram incorporados à alternativa E. As alternativas A–D foram consideradas corretas.
+- **Fisioterapia, questão 03:** ocorrência equivalente envolvendo rótulos, nomes e valores do gráfico de vacinação incorporados à alternativa E.
+- **Enfermagem, questão 35:** rótulos e valores do gráfico de IMC foram incorporados à alternativa E.
+- **Fisioterapia, questão 27:** rótulos e unidades de um gráfico foram incorporados à alternativa E.
+
+Em duas questões (01 de cada curso), o enunciado foi marcado como incorreto. Nas seis questões acima, as alternativas foram marcadas como incorretas. Os detalhes e as descrições completas estão na planilha de revisão.
+
+O padrão observado sugere uma limitação na separação entre texto corrido e conteúdo textual de elementos gráficos: rótulos, legendas, eixos e valores podem ser lidos em uma ordem inadequada e associados ao texto de uma alternativa. Também foram observadas quebras ocasionais de palavras no texto extraído, registradas nas observações da planilha; elas não foram consideradas erro nos campos avaliados quando não prejudicaram a correspondência do conteúdo.
+
+## 6. Limitações e ameaças à validade
+
+- A amostra contém 50 questões objetivas de apenas dois cursos e uma edição (2023), selecionadas sistematicamente e não aleatoriamente. Não representa todo o acervo do ENADE.
+- O protocolo não avalia questões discursivas, gabaritos, imagens, diagramas, tabelas ou a fidelidade semântica de conteúdo gráfico.
+- A leitura humana do JSONL é menos direta do que a leitura do PDF: a estrutura serializada, as quebras de linha e a apresentação de caracteres podem dificultar a comparação visual. O revisor relatou como principal dificuldade a necessidade de consultar diferentes locais e cruzar informações entre PDF, planilha e JSONL.
+- Embora a conferência tenha sido realizada manualmente, permanece a possibilidade residual de erro humano, especialmente pela natureza pouco amigável do JSONL para inspeção visual. As taxas devem ser interpretadas como resultado da revisão declarada, não como garantia absoluta de ausência de erro.
+- A validação do script confirma consistência estrutural da planilha (amostra, campos, datas, páginas e categorias), mas não comprova por si só que a comparação humana ocorreu corretamente.
+- Os valores `answer`, `competencies` e `knowledge_objects` não fizeram parte dos seis campos avaliados e não podem ser considerados validados por esta auditoria.
+
+## 7. Reprodutibilidade
+
+Com os PDFs oficiais presentes em `data/raw/` e as dependências instaladas, os comandos usados para preparar fontes e gerar as extrações são:
 
 ```bash
 python -m scripts.prepare_50_sources
+python -m scripts.extract_pdf --pdf data/raw/2023_PV_enfermagem.pdf --year 2023 --course Enfermagem --area Saúde --section auto --source-url https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_enfermagem.pdf --output data/output/2023_enfermagem.jsonl
+python -m scripts.extract_pdf --pdf data/raw/2023_PV_fisioterapia.pdf --year 2023 --course Fisioterapia --area Saúde --section auto --source-url https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_fisioterapia.pdf --output data/output/2023_fisioterapia.jsonl
+python -m scripts.validation_50 report --input evidence/validation_50_reviewed.csv --output evidence/validation_50_results.json
 ```
 
-O programa gera `evidence/validation_50_candidates.csv` (50 registros com possíveis páginas/cabeçalhos) e `evidence/validation_50_source_report.json` (integridade das fontes). Esses arquivos são auxiliares, não substituem a planilha de revisão. **Candidatos não são páginas confirmadas.** Cabeçalhos duplicados e questões do questionário de percepção podem aparecer; a seleção final exige inspeção manual do PDF.
+Os PDFs e JSONL são artefatos locais de processamento e devem respeitar as regras de versionamento do repositório. A planilha revisada e o JSON de resultados constituem as evidências centrais da auditoria.
 
-Se a rede impedir o download, obtenha os PDFs oficiais pelas URLs descritas acima e salve-os com os nomes esperados em `data/raw/`. Não substitua por outros materiais.
+## 8. Conclusão
 
-## Procedimento para obter dados válidos
+A auditoria manual de 50 questões objetivas do ENADE 2023 foi registrada: 25 de Enfermagem e 25 de Fisioterapia. Na amostra, as taxas foram de 100% para número, seção, tipo e páginas; 96% para enunciado; e 88% para alternativas. A taxa de registros com os seis campos simultaneamente corretos foi de 88% (44/50).
 
-1. Obter os PDFs oficiais (manualmente ou com `python -m scripts.prepare_50_sources --download`) e armazenar sem versioná-los em `data/raw/2023_PV_enfermagem.pdf` e `data/raw/2023_PV_fisioterapia.pdf`.
-2. Copiar `evidence/validation_50_template.csv` para `evidence/validation_50_reviewed.csv` ou gerar novo template com `python -m scripts.validation_50 prepare --output evidence/validation_50_template.csv`.
-3. Executar o extrator com `--section auto` para as provas completas de 2023 (FG: 01–09, CE: 10–38), e guardar os JSONL em `data/output/`. **Não corrigir o JSONL automaticamente antes da avaliação.** O extrator reconhece alternativas A–E com ou sem pontuação e interrompe a análise quando encontra o título do questionário de percepção, mas ainda pode perder itens por layout, colunas, imagens, quebras ou cabeçalhos não reconhecidos. Esses erros devem permanecer visíveis na avaliação.
+Os erros mais relevantes envolveram a incorporação de legendas, rótulos e valores de gráficos às alternativas, além da transferência de trechos para a alternativa E nas questões 01. Assim, a extração textual e a identificação estrutural demonstraram bom resultado nos campos básicos avaliados, mas a segmentação de alternativas ainda apresenta limitações diante de conteúdo gráfico e layouts heterogêneos.
 
-   ```bash
-   python -m scripts.extract_pdf --pdf data/raw/2023_PV_enfermagem.pdf --year 2023 --course Enfermagem --area Saúde --section auto --source-url https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_enfermagem.pdf --output data/output/2023_enfermagem.jsonl
-   python -m scripts.extract_pdf --pdf data/raw/2023_PV_fisioterapia.pdf --year 2023 --course Fisioterapia --area Saúde --section auto --source-url https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_fisioterapia.pdf --output data/output/2023_fisioterapia.jsonl
-   ```
-4. Para cada uma das 50 linhas, **localizar a questão no PDF**, registrar a página física e o caminho do JSONL e comparar os seis campos: número, seção, tipo, enunciado, alternativas e páginas. Marcar cada campo como `certo` ou `errado`. Se não houver extração, marcar os campos prejudicados como `errado` e `categoria_erro=nao_extraida`.
-5. Informar revisor, `data_revisao` no padrão `AAAA-MM-DD`, observações, categoria de erro quando aplicável e `status_revisao=verificado` **somente depois da comparação humana real**.
-6. Gerar o resultado com `python -m scripts.validation_50 report --input evidence/validation_50_reviewed.csv --output evidence/validation_50_results.json`. O script rejeita 50 itens incompletos, duplicados, sem revisor/data/páginas, ou sem marcação de cada campo.
-
-## Como interpretar
-
-A taxa por campo = registros corretos para o campo ÷ 50; a taxa de registro integral = registros com os seis campos corretos ÷ 50. A classificação precisa ser feita por alguém que confronte a extração com o PDF original; testes com dados fictícios provam apenas a lógica do cálculo.
-
-- **Número**: excluir falsos positivos de questionário de percepção.
-- **Seção**: FG (01–09) ou CE (10–38).
-- **Tipo**: questão objetiva.
-- **Enunciado**: integridade, ordem e associação de texto/contexto.
-- **Alternativas**: A–E alinhadas ao item certo, sem trocas/truncamentos.
-- **Páginas**: todas as páginas físicas que contêm o item.
-
-O protocolo **não** valida gabaritos, figuras, tabelas, questões discursivas, processamento completo dos documentos ou qualidade estatística do corpus inteiro. O arquivo de relatório prova apenas consistência da planilha preenchida, não a autenticidade de uma revisão humana — guardar evidência visual e assinatura/identificação dos revisores.
-
-## Conclusão atual
-
-**Nenhuma taxa de acerto pode ser declarada ainda.** O formulário e os testes são infraestrutura para cumprir o requisito de avaliação manual; a revisão de 50 questões continua pendente.
+A evidência atende à exigência de medir a qualidade em uma amostra manual de pelo menos 50 questões, dentro do escopo e das limitações descritos. Não se deve interpretar o resultado como validação de questões discursivas, gabaritos, imagens ou de todo o acervo histórico.
