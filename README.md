@@ -103,11 +103,32 @@ python -m pytest -q
 
 ## Estado e escopo
 
-A integração Docker ponta a ponta com dados fictícios, a recuperação Kafka,
-o login OpenLDAP com HTTP 403 e o cache Redis já possuem testes automatizados.
-Os relatórios desses testes estão em GitHub Actions e em `docs/EVIDENCIAS_TP2.md`.
-O corpus ENADE oficial, a avaliação manual de 50 questões, a vazão de ingestão,
-o lag Kafka, Kerberos e o PDF/vídeo finais ainda não estão concluídos.
-Não afirmar que RF01 (acervo integral), RF04 (conversão complexa de mídias),
-RF22 (Kerberos) ou as metas não funcionais foram integralmente cumpridos.
-Relatório e vídeo devem mostrar somente comportamento observado e limitações.
+A integração Docker ponta a ponta, a recuperação Kafka, o login OpenLDAP com
+HTTP 403 e o cache Redis possuem testes automatizados no GitHub Actions.
+O inventário restrito inclui **8 documentos de Enfermagem e Fisioterapia 2023**.
+O extrator da issue #6 produziu **80 registros estruturados** (76 objetivas e
+4 discursivas) nas duas provas; isso **não comprova 80 questões revisadas**
+nem a avaliação manual de 50 questões exigida na issue #23.
+A associação de gabaritos oficiais está implementada em etapa separada,
+sem publicação de respostas na busca pública.
+
+As medições de latência HTTP, cache, lag Kafka e drenagem de eventos
+**sintéticos** estão documentadas com gráficos em
+[TP2-24-METRICS.md](docs/TP2-24-METRICS.md). Não são evidência de vazão
+máxima ou alta disponibilidade. A interface dispõe de suporte limitado a
+Markdown, LaTeX/MathML e Mermaid; mídia complexa não foi validada integralmente.
+Os clientes Kafka têm configuração opcional GSSAPI, **mas Kerberos operacional
+entre serviços não foi implementado**.
+
+O artigo SBC em `docs/artigo_sbc_tp2.tex` compila em **6 páginas A4**
+no CI; falta revisar conteúdo final, contribuições e resultados das 50 questões.
+O vídeo ainda **não foi gravado nem publicado**. Preparação do vídeo:
+[ROTEIRO_VIDEO_TP2.md](docs/ROTEIRO_VIDEO_TP2.md).
+Checklist e campos reais de entrega: [ENTREGA_TP2.md](docs/ENTREGA_TP2.md).
+A revisão textual da Sharon (#59) e a validação do Álvaro (#23)
+continuam independentes.
+
+**Não afirmar** que RF01 (acervo integral), RF04 (conversão complexa),
+RF22 (Kerberos) ou as metas de escala foram integralmente cumpridos.
+Relatório e vídeo devem mostrar apenas comportamento observado, evidências e
+limitações, sem inventar resultados.
