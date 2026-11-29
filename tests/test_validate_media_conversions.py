@@ -86,3 +86,17 @@ def test_markdown_escape_formula_and_raster_policy():
     check_format("raster_image", "preserve_original", "preserve_original")
     with pytest.raises(ValueError, match="Preservação"):
         check_format("raster_image", "preserve_original", "foto inventada")
+
+
+def test_mermaid_manual_proposal_is_not_semantic_validation(tmp_path):
+    audit, pdfs, proposal = example(tmp_path)
+    audit["items"][0]["kind"] = "raster_image"
+    proposal["format"] = "mermaid"
+    proposal["content"] = "flowchart LR\nA[Entrada] --> B[Saída]"
+    result = validate(audit, [proposal], pdfs)
+    assert result["items"][0]["conversion_verified"] is False
+    with pytest.raises(ValueError, match="Mermaid"):
+        check_format("raster_image", "mermaid", "sequenceDiagram\nA->>B: oi")
+    with pytest.raises(ValueError, match="Fluxograma"):
+        check_format("raster_image", "mermaid",
+                     "flowchart LR\nA[Entrada] --> B[Saída]\nclick B alert(1)")
