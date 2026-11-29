@@ -112,7 +112,7 @@ A Tabela~\ref{tab:latencia} apresenta valores documentados na execução mais re
 
 \begin{table}[ht]
 \centering
-\caption{Latência HTTP em 30 consultas por cenário (ms).}
+\caption{Latência HTTP (ms) e uso de cache: 30 consultas por cenário.}
 \label{tab:latencia}
 \small
 \begin{tabular}{lrr}
@@ -120,6 +120,7 @@ A Tabela~\ref{tab:latencia} apresenta valores documentados na execução mais re
 Métrica & Repetida & Termos distintos\\
 \midrule
 Hits Redis & 29/30 & 0/30\\
+Taxa de hits (\%) & 96,67 & 0,00\\
 p50 & 2,413 & 11,184\\
 p95 & 3,325 & 14,358\\
 p99 & 12,605 & 18,698\\
