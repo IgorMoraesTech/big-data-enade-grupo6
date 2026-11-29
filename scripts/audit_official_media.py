@@ -61,10 +61,26 @@ def audit_media(
             entries.append({"course": course, **item})
 
     with_candidates = sum(bool(x["question_candidates"]) for x in entries)
+    # Página 3 de Enfermagem contém a questão 01 e três fotografias
+    # verificadas visualmente no PDF institucional. Guardar metadados
+    # posicionais, sem atribuição automática de uma figura à questão.
+    inspected_page = [
+        {
+            "id": item["id"],
+            "kind": item["kind"],
+            "bbox_pt": item["bbox_pt"],
+            "question_candidates": item["question_candidates"],
+        }
+        for item in entries
+        if item["course"] == "Enfermagem"
+        and item["page"] == 3
+        and item["kind"] == "raster_image"
+    ]
     return {
         "status": "media_candidates_pending_human_review",
         "sources": summaries,
         "total_candidates": len(entries),
+        "enfermagem_page_3_raster_candidates": inspected_page,
         "candidates_with_question_on_same_page": with_candidates,
         "number_of_verified_conversions": 0,
         "human_revisions_recorded": 0,
@@ -108,6 +124,7 @@ def main() -> None:
         "total_candidates": result["total_candidates"],
         "candidates_with_question_on_same_page": result["candidates_with_question_on_same_page"],
         "number_of_verified_conversions": 0,
+        "enfermagem_page_3_raster_candidates": result["enfermagem_page_3_raster_candidates"],
     }, ensure_ascii=False, indent=2))
 
 
