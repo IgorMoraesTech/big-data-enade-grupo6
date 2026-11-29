@@ -40,10 +40,12 @@ def check_format(kind: str, format_name: str, content: str) -> None:
         if content != "preserve_original":
             raise ValueError("Preservação exige marcador explícito")
     elif format_name == "mermaid":
-        lines = [line.strip() for line in content.splitlines() if line.strip() and not line.lstrip().startswith("%%")]
-        if not lines or not re.fullmatch(r"(?:flowchart|graph)\\s+(?:LR|TD|TB)", lines[0]):
+        lines = [line.strip() for line in content.splitlines()
+                 if line.strip() and not line.lstrip().startswith("%%")]
+        if not lines or not re.fullmatch(r"(?:flowchart|graph)\s+(?:LR|TD|TB)", lines[0]):
             raise ValueError("Mermaid exige flowchart LR/TD/TB")
-        edge = re.compile(r"[A-Za-z][\\w-]*(?:\\[[^]\\n]{1,100}\\]|\\([^()\\n]{1,100}\\))?\\s*-->\\s*[A-Za-z][\\w-]*(?:\\[[^]\\n]{1,100}\\]|\\([^()\\n]{1,100}\\))?;?")
+        node = r"[A-Za-z][\w-]*(?:\[[^\]\n]{1,100}\]|\([^()\n]{1,100}\))?"
+        edge = re.compile(node + r"\s*-->\s*" + node + r";?")
         if len(lines) < 2 or len(lines) > 20 or any(not edge.fullmatch(line) for line in lines[1:]):
             raise ValueError("Fluxograma fora do subconjunto suportado no frontend")
     elif format_name == "markdown":
