@@ -1,9 +1,19 @@
 name: Auditar pipeline oficial ENADE 2023 (manual)
 
-# Não roda em cada PR: URLs externas podem bloquear runners.
-# Não converte indisponibilidade da fonte em falso sucesso de extração.
+# Em PRs que alteram extração, mídia ou auditoria, também confere PDFs reais.
+# Downloads externos podem falhar; indisponibilidade não vira falso sucesso.
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/official-pipeline-verification.yml'
+      - 'scripts/apply_curated_visual.py'
+      - 'scripts/annotate_official_topics.py'
+      - 'scripts/extract_pdf.py'
+      - 'scripts/extract_enade.py'
+      - 'scripts/verify_official_pipeline.py'
+      - 'data/manifest.csv'
+      - 'evidence/official_topics_2023.csv'
 
 jobs:
   official-integration:
