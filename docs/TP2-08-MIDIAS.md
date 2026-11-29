@@ -60,3 +60,23 @@ Os PDFs de Enfermagem e Fisioterapia 2023 foram obtidos via RIEP no pipeline ofi
 Caso de interesse: fotografias e imagens que acompanham questões não são recuperadas do JSONL textual, logo a simples presença do enunciado no Elasticsearch não equivale à questão visual completa. A auditoria procura justamente esses casos com referência à página para conferir no PDF.
 
 **Não fechar a #8 automaticamente** após o inventário: os critérios exigem exemplos reais revisados e conversão/registro de falhas. O JSON resultante contém `number_of_verified_conversions=0` e `human_revisions_recorded=0` até que exemplos tenham sido realmente validados.
+
+## Resultado da primeira auditoria com provas oficiais
+
+**Execução real:** [GitHub Actions #46220148661](https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46220148661), conclusão `success`, artefato `media-official-2023-audit` (ID 15292469908; retenção até 06/12/2026). Foram processadas 40 páginas de cada uma das duas provas, após download das fontes RIEP do manifesto, com os mesmos SHA-256 da auditoria da #7.
+
+| Tipo de candidato | Enfermagem | Fisioterapia | Total |
+|---|---:|---:|---:|
+| Imagens raster | 7 | 8 | 15 |
+| Possíveis tabelas | 51 | 47 | 98 |
+| **Total de candidatos** | **58** | **55** | **113** |
+
+Em 111 dos 113 registros há pelo menos uma questão extraída **na mesma página**. Isso não é uma associação inequívoca entre item visual e questão. Os 98 candidatos a tabelas são resultado **heurístico** e não devem ser apresentados como 98 tabelas verdadeiras; cabeçalhos, divisórias gráficas e elementos da diagramação podem gerar falsos positivos. O workflow retornou `warnings=[]` para ambos os arquivos, mas nenhum candidato recebeu validação de conversão.
+
+### Exemplo com inspeção visual real — Enfermagem 2023, página física 3
+
+No PDF oficial [Enfermagem 2023](https://riep.inep.gov.br/bitstreams/c54c9655-3ffe-4b4d-a5cc-dc02785b7af5/download), a **QUESTÃO 01 da Formação Geral** apresenta três fotografias vinculadas ao tema da fome/insegurança alimentar: duas lado a lado e uma abaixo. A página foi inspecionada visualmente, e esse fato está registrado em `evidence/media_review_2023.csv`.
+
+A questão menciona explicitamente “texto e imagens”, de modo que a extração textual sem as fotografias não representa integralmente a questão. Não há fluxo de processo a ser convertido corretamente em Mermaid; a solução responsável é **manter a imagem original e sua referência**, eventualmente com uma descrição acessível revisada por pessoa. O registro manual observa a presença das três fotografias, **não** valida um texto alternativo, um mapeamento de cada retângulo ou a conversão semântica. A ferramenta agora emite separadamente as coordenadas dos candidatos raster dessa página para comparar com a inspeção visual.
+
+**Limite do progresso:** um exemplo real de página foi visualmente examinado, mas não completamos revisão/transformação de fórmulas, diagramas e tabelas. O relatório não atribui 113 conversões como corretas, e a issue #8 permanece aberta até as validações de exemplos representativos.
