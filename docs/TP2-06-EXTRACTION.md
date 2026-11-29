@@ -111,3 +111,21 @@ Na execução de correção sobre os dois PDFs oficiais de 2023, foram mantidos 
 O CSV de revisão manual continua registrando seis questões conferidas visualmente. Os novos casos de regressão automatizados não são contabilizados como revisão manual. Portanto, a amostra de 50 questões da avaliação de qualidade (RNF03/issue #23) permanece pendente.
 
 O arquivo `sample/real_questions.jsonl` existente é preservado e não é sobrescrito pelo processo de extração. Ele continua sendo a amostra pequena previamente transcrita e revisada para integração.
+
+
+## Objetos de conhecimento verificados (RF05 — catálogo mínimo)
+
+O extrator principal mantém `competencies` e `knowledge_objects` vazios, porque uma palavra mencionada em uma prova **não autoriza atribuir automaticamente uma competência oficial**. Uma etapa opcional posterior, `scripts/annotate_official_topics.py`, adiciona somente **três objetos de conhecimento** conferidos visualmente em questões reais da prova de Enfermagem 2023. O catálogo versionado em `evidence/official_topics_2023.csv` fixa ano, curso, seção, número, página física, URL oficial, trecho presente no enunciado e nome do objeto:
+
+- Q01, p.3: “Segurança alimentar” (o texto menciona “insegurança alimentar”);
+- Q02, p.4: “Saneamento básico” (tema explícito no enunciado);
+- Q03, p.5: “Vacinação infantil” (mencionada no texto e no gráfico).
+
+O código valida **correspondência exata de URL e página, identificação da questão e trecho presente no texto extraído**, além de rejeitar duplicatas. Questões não correspondentes ficam intactas; a execução repetida é idempotente. Não há LLM, custo por token ou competências inferidas. **Não considerar RF05 integralmente atendido:** são 3 questões de 80 registros, sem classificação completa por competências ou validação de associação entre conteúdos e habilidades das diretrizes.
+
+Depois da auditoria oficial e da conversão validada do gráfico (ver docs/TP2-08-MIDIAS.md):
+
+    python -m scripts.annotate_official_topics --input data/output/questoes_com_grafico_validado.jsonl --output data/output/questoes_com_topicos_validados.jsonl --report data/output/auditoria_topicos_validados.json
+    python -m pytest -q tests/test_annotate_official_topics.py
+
+O fluxo **Actions → Auditar pipeline oficial ENADE 2023 (manual)** também verifica essa etapa em cada PR que modifica seus arquivos relevantes. Só considerar o processamento com PDFs reais confirmado depois de CI bem-sucedido, que publica apenas contagens e relatórios de auditoria.
