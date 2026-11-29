@@ -7,6 +7,7 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{amsmath}
+\usepackage{tikz}
 \sloppy
 
 \title{Pipeline de Ingestão e Busca de Questões do ENADE com Kafka, Elasticsearch, Redis e LDAP: Construção e Avaliação de um Protótipo}
@@ -36,7 +37,7 @@ This paper presents an academic prototype for ingesting, indexing, and searching
 \end{abstract}
 
 \section{Introdução}
-O ENADE disponibiliza provas e gabaritos que podem apoiar a análise de conteúdos abordados em cursos de graduação. Contudo, arquivos PDF apresentam estruturas heterogêneas: texto em colunas, imagens, alternativas e paginação variam conforme o curso e a edição. Consultar termos comuns a diferentes áreas requer transformar essas fontes em dados estruturados, preservar a rastreabilidade e criar mecanismos de recuperação textual.
+O ENADE disponibiliza provas e gabaritos \cite{inep2023} que podem apoiar a análise de conteúdos abordados em cursos de graduação. Contudo, arquivos PDF apresentam estruturas heterogêneas: texto em colunas, imagens, alternativas e paginação variam conforme o curso e a edição. Consultar termos comuns a diferentes áreas requer transformar essas fontes em dados estruturados, preservar a rastreabilidade e criar mecanismos de recuperação textual.
 
 O objetivo do Grupo 6 foi construir um protótipo que integre extração exploratória de documentos, mensageria, indexação textual, API de busca e interface web. O escopo privilegia o funcionamento reproduzível do pipeline e a verificação de falhas controladas. Não se pretende demonstrar um acervo histórico completo ou uma configuração apta a produção.
 
@@ -58,6 +59,8 @@ OpenLDAP (login experimental e perfis)
 \caption{Visão lógica simplificada do protótipo implementado.}
 \label{fig:pipeline}
 \end{figure}
+
+A seleção de Kafka para mensageria, Elasticsearch para recuperação textual e Redis para estado temporário segue os papéis dessas ferramentas descritos em suas documentações \cite{kafka,elastic,redis}. O serviço HTTP foi desenvolvido com FastAPI \cite{fastapi}.
 
 O ambiente de laboratório é iniciado por Docker Compose com um broker Kafka em modo KRaft, uma instância Elasticsearch, Redis, OpenLDAP, API, consumidor e serviço de inicialização do índice. O Elasticsearch utiliza um shard primário e nenhuma réplica; o Kafka opera com fator de replicação um. Portanto, a topologia não oferece alta disponibilidade ou recuperação contra perda total do nó e de seus volumes.
 
@@ -134,7 +137,35 @@ p99 & 12,605 & 18,698\\
 \end{tabular}
 \end{table}
 
-Como as consultas variam entre os cenários, a diferença não pode ser atribuída \textbf{exclusivamente} ao cache. A amostra é pequena para inferência robusta, sobretudo para p99. Os valores em milissegundos descrevem tempo HTTP; não devem ser confundidos com documentos indexados por segundo.
+A Figura~\ref{fig:latencia} compara os percentis observados e deixa explícitas as unidades do eixo vertical. Como as consultas variam entre os cenários, a diferença não pode ser atribuída \textbf{exclusivamente} ao cache. A amostra é pequena para inferência robusta, sobretudo para p99. Os valores em milissegundos descrevem tempo HTTP; não devem ser confundidos com documentos indexados por segundo.
+
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=0.92cm,y=0.20cm,font=\footnotesize]
+\draw[->] (0,0) -- (10.6,0) node[right]{Percentil};
+\draw[->] (0,0) -- (0,21.5) node[above]{ms};
+\foreach \v in {0,5,10,15,20} {
+  \draw (-0.13,\v) -- (0.13,\v);
+  \node[anchor=east] at (-0.18,\v) {\v};
+}
+\fill[gray!40] (1.1,0) rectangle (2.1,2.413);
+\fill[gray!80] (2.2,0) rectangle (3.2,11.184);
+\fill[gray!40] (4.4,0) rectangle (5.4,3.325);
+\fill[gray!80] (5.5,0) rectangle (6.5,14.358);
+\fill[gray!40] (7.7,0) rectangle (8.7,12.605);
+\fill[gray!80] (8.8,0) rectangle (9.8,18.698);
+\node at (2.15,-1.4) {p50};
+\node at (5.45,-1.4) {p95};
+\node at (8.75,-1.4) {p99};
+\fill[gray!40] (1.15,-4) rectangle (1.55,-3.05);
+\node[anchor=west] at (1.8,-3.6) {Busca repetida};
+\fill[gray!80] (5.6,-4) rectangle (6,-3.05);
+\node[anchor=west] at (6.25,-3.6) {Termos distintos};
+\end{tikzpicture}
+\caption{Latência HTTP observada no CI em milissegundos: 30 consultas sequenciais por cenário. As consultas diferem nos termos usados e, portanto, os valores não estimam isoladamente o efeito causal do Redis.}
+\label{fig:latencia}
+\end{figure}
 
 \subsection{Kafka: atraso e recuperação do consumidor}
 No ensaio de recuperação atualizado \url{https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46202793628}, o consumidor foi interrompido, foram publicadas 80 mensagens sintéticas e observou-se atraso de 80 mensagens. Após o reinício, o atraso retornou a zero e todos os 80 documentos ficaram visíveis no Elasticsearch em 6,983 segundos. A vazão observada foi:
@@ -158,18 +189,18 @@ A extração de PDFs constitui o principal risco de qualidade: colunas, tabelas 
 \section{Conclusão}
 O protótipo integra Kafka, Elasticsearch, FastAPI, Redis, OpenLDAP e interface web. Em laboratório, os testes verificaram mensageria, busca de duas questões ENADE transcritas, filtros, exportações, idempotência, DLQ, retomada do consumidor e acesso 401/403 conforme o perfil. As métricas usam pequenas cargas sintéticas e não representam escala de produção. A amostra de 50 questões objetivas teve 88\% dos registros integralmente corretos segundo a conferência humana declarada; permanecem a ampliação do acervo, a revisão de mídias, discursivas e gabaritos, Kerberos entre serviços e novos ensaios controlados.
 
-\section{Contribuições e Uso de IA}
-\textbf{[PENDENTE: confirmar atribuições individuais.]} Os nomes são os informados pelo grupo; cada papel requer confirmação. O PR \#43 registra inventário e questões oficiais de \texttt{alvin-silvaM}; o histórico registra integrações de infraestrutura, API, interface e testes por \texttt{IgorMoraesTech}. Não inferir a divisão completa apenas por commits.
+\section{Divisão de Tarefas e Uso de IA}
+A divisão das tarefas é descrita apenas até onde há registros verificáveis no repositório \cite{repo}. José Igor Moraes da Silva (\texttt{IgorMoraesTech}) figura no histórico da integração da infraestrutura, API, interface, testes e documentação técnica. Álvaro da Silva de Moura (\texttt{alvin-silvaM}) registra inventário e amostras oficiais (PR \#43) e a revisão declarada de 50 questões (PR \#78). Maria Sharon Silva Oliveira, Jonas Miguel de Oliveira Costa e Pedro Henrique Holanda de Oliveira Bezerra integram a equipe, mas as atribuições específicas realizadas fora dos registros analisados não podem ser individualizadas com segurança. A divisão integral, inclusive atividades fora do Git, requer confirmação dos próprios integrantes antes da submissão.
 
-O ChatGPT (OpenAI) apoiou arquitetura, código, testes e redação; a equipe é responsável pela revisão. Os valores numéricos provêm de execuções registradas, não de estimativas da IA. \textbf{[PENDENTE: confirmar modelos utilizados e custo estimado para a declaração acadêmica.]}
+\textbf{Transparência sobre IA generativa:} o ChatGPT (OpenAI) foi utilizado como apoio à análise de requisitos, planejamento, escrita, revisão e geração de código, sob responsabilidade da equipe. Esta etapa de revisão utilizou o modelo GPT-6; os modelos de interações anteriores não foram sistematicamente registrados. Não foi integrada nenhuma API de LLM ao pipeline automatizado de extração ou conversão de mídias; assim, não há custo por chamada de modelo nesse pipeline, nem taxa de erro de conversão por LLM a calcular. O custo global de uso do ChatGPT não é mensurável pelos registros do projeto. A validação dos resultados foi realizada por testes automatizados, inspeção de documentos oficiais e pela amostra manual de 50 questões descrita anteriormente; não se considerou a saída de IA como evidência sem conferência.
 
 \begin{thebibliography}{99}
-\bibitem{inep2023} Instituto Nacional de Estudos e Pesquisas Educacionais Anísio Teixeira (INEP). ENADE: provas e gabaritos, edição 2023. \url{https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos/2023}. Acesso a confirmar na versão final.
-\bibitem{kafka} Apache Software Foundation. Apache Kafka Documentation. \url{https://kafka.apache.org/documentation/}. Acesso a confirmar.
-\bibitem{elastic} Elastic. Elasticsearch Reference. \url{https://www.elastic.co/guide/en/elasticsearch/reference/current/index.html}. Acesso a confirmar.
-\bibitem{redis} Redis. Redis Documentation. \url{https://redis.io/docs/latest/}. Acesso a confirmar.
-\bibitem{fastapi} FastAPI. FastAPI Documentation. \url{https://fastapi.tiangolo.com/}. Acesso a confirmar.
-\bibitem{repo} Grupo 6. Big Data ENADE: código-fonte e documentação, 2026. \url{https://github.com/IgorMoraesTech/big-data-enade-grupo6}. Acesso a confirmar.
+\bibitem{inep2023} Instituto Nacional de Estudos e Pesquisas Educacionais Anísio Teixeira (INEP). \textit{ENADE: provas e gabaritos, edição 2023}. \url{https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/enade/provas-e-gabaritos/2023}. Acesso em: 29 nov. 2026.
+\bibitem{kafka} Apache Software Foundation. \textit{Apache Kafka Documentation}. \url{https://kafka.apache.org/documentation.html}. Acesso em: 29 nov. 2026.
+\bibitem{elastic} Elastic. \textit{Elasticsearch documentation hub}. \url{https://www.elastic.co/docs/products/elasticsearch}. Acesso em: 29 nov. 2026.
+\bibitem{redis} Redis. \textit{Redis Documentation}. \url{https://redis.io/docs/latest/}. Acesso em: 29 nov. 2026.
+\bibitem{fastapi} FastAPI. \textit{FastAPI Documentation}. \url{https://fastapi.tiangolo.com/}. Acesso em: 29 nov. 2026.
+\bibitem{repo} Grupo 6. \textit{Big Data ENADE: código-fonte e documentação}, 2026. \url{https://github.com/IgorMoraesTech/big-data-enade-grupo6}. Acesso em: 29 nov. 2026.
 \end{thebibliography}
 
 \end{document}
