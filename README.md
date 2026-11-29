@@ -122,8 +122,7 @@ entre serviços não foi implementado**.
 
 O artigo SBC em `docs/artigo_sbc_tp2.tex` compila em **6 páginas A4**
 no CI; falta revisar conteúdo final, contribuições e resultados das 50 questões.
-O vídeo ainda **não foi gravado nem publicado**. Preparação do vídeo:
-[ROTEIRO_VIDEO_TP2.md](docs/ROTEIRO_VIDEO_TP2.md).
+O vídeo de demonstração exigido pelo enunciado ainda **não foi gravado nem publicado**.
 Checklist e campos reais de entrega: [ENTREGA_TP2.md](docs/ENTREGA_TP2.md).
 A revisão textual da Sharon (#59) e a validação do Álvaro (#23)
 continuam independentes.
