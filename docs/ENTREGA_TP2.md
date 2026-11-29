@@ -2,15 +2,15 @@
 
 **Status: NÃO SUBMETIDO.** Não preencher link inexistente nem marcar itens como concluídos antes da verificação. Prazo de referência do enunciado: **29/11/2026, 23h59 (horário local da disciplina)**; não presumir prorrogação sem confirmação formal.
 
-## Entregáveis confirmados até 28–29/11
+## Estado técnico da entrega — 29/11/2026
 
 | Entregável | Evidência já disponível | Pendência indispensável |
 |---|---|---|
 | Repositório GitHub | Código, Compose, README, testes, workflows e histórico de PRs na branch main | Conferir acesso para professor e que nenhum segredo foi publicado |
-| Relatório SBC | docs/artigo_sbc_tp2.tex compila em **6 páginas A4** no GitHub Actions; modelo local SBC, cinco nomes preenchidos | Confirmar filiação/e-mails; atribuições reais; revisão da Sharon (#59); integrar dados da auditoria de 50 questões somente se existirem (#23); revisar PDF definitivo |
+| Relatório SBC | docs/artigo_sbc_tp2.tex compila em **7 páginas A4** com modelo local SBC; cinco autores listados; PR #77, CI LaTeX [#46223782342](https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46223782342) aprovado; PDF prévio inspecionado visualmente | Confirmar filiação/e-mails, atribuições reais, uso de IA e referências; avaliar a revisão da Sharon (#59); conferir e disponibilizar PDF definitivo |
 | Vídeo (até 5 min) | Pendente de comprovação | **Gravar, publicar e verificar link**: não existe vídeo pronto comprovado |
 | Execução do pipeline | Docker E2E, testes Python/Chromium, autenticação LDAP e recuperação Kafka aprovados | Apresentar somente comportamento observado e anexar referências corretas |
-| Cobertura ENADE | 8 PDFs catalogados de Enfermagem/Fisioterapia 2023; extração em lote documentou 80 registros estruturados, 76 objetivas + 4 discursivas | Não afirmar cobertura integral nem 50 questões auditadas; validação manual #23 pendente |
+| Cobertura ENADE | 8 PDFs catalogados de Enfermagem/Fisioterapia 2023; extração em lote documentou 80 registros estruturados, 76 objetivas + 4 discursivas | Não afirmar cobertura integral; revisão humana declarada de 50 questões objetivas documentada na PR #78, com 44/50 (88%) registros integralmente corretos na amostra |
 | Kerberos e conteúdo visual | Opções de cliente Kafka GSSAPI e inventário de mídia candidatos disponíveis | KDC/handshake Kerberos **não demonstrados**; conversões multimídia complexas **não verificadas**; declarar no relatório |
 
 ## Checklist obrigatório para fechar a entrega
@@ -19,7 +19,7 @@
 - [ ] **Segurança:** nenhuma keytab, senha privada, arquivo .env ou token em commits, anexos ou gravação. Credenciais demonstrativas apenas em laboratório isolado.
 - [ ] **Relatório:** editar docs/artigo_sbc_tp2.tex com atribuições reais e dados acadêmicos confirmados; compilar via workflow Compilar artigo SBC; conferir **até 12 páginas**, texto, fontes, figuras, legibilidade e bibliografia. Baixar PDF definitivo do artefato do workflow.
 - [ ] **Revisão:** considerar arquivo separado docs/revisao_relatorio.md da Sharon (#59), quando submetido, sem inventar referências.
-- [ ] **Extração:** caso o Álvaro entregue dados da #23, conferir no CSV amostra de 50, páginas, auditoria humana, taxa e classificação de erros; adicionar ao relatório somente estatísticas calculadas a partir dessas revisões. Sem arquivo validado, declarar pendência.
+- [x] **Extração — amostra:** PR #78 do Álvaro integrada e issue #23 concluída; CSV com 50 revisões declaradas (25 de cada curso), cálculos conferidos e resultados integrados ao artigo pela PR #77. A validação aritmética não equivale a segunda inspeção visual independente, e os resultados não se estendem a discursivas, gabaritos e mídias.
 - [ ] **Vídeo:** confirmar que o link entregue é acessível e que a demonstração não ultrapassa **5 minutos**, conforme enunciado.
 - [ ] **Links:** confirmar URL do GitHub e da versão final do PDF e do vídeo; não usar links de prévia temporária do GitHub Actions como entrega definitiva sem verificar expiração.
 - [ ] **Submissão:** um integrante abrir a plataforma da disciplina, anexar/colar os três entregáveis requeridos e verificar recibo/tela de confirmação **antes do prazo**.
@@ -40,7 +40,7 @@
 ## Principais limitações que devem constar no relatório
 
 1. Dados oficiais catalogados: dois cursos de 2023, não coleção integral do ENADE.
-2. 80 registros obtidos pelo extrator não equivalem a 80 revisões humanas. A issue #23 exige **50 questões auditadas manualmente**.
+2. 80 registros estruturados não são 80 revisões humanas. A amostra registrada pelo Álvaro contempla 50 questões objetivas (25 por curso); 44/50 foram marcadas integralmente corretas, sem avaliação de gabaritos, discursivas ou conteúdo visual.
 3. Figuras complexas e fórmulas de imagens são candidatos para revisão, não conversões automáticas validadas.
 4. Clientes Kafka possuem configuração SASL/GSSAPI, **mas KDC e Kerberos operacional entre serviços não foram implementados**. LDAP em rede de laboratório sem TLS não é segurança de produção.
 5. Métricas de latência e docs/s vêm de testes sintéticos e cenários controlados, não de medição distribuída em produção.

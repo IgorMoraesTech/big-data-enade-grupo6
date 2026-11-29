@@ -31,8 +31,8 @@ pdfinfo artigo_sbc_tp2.pdf | grep Pages
 - [ ] Conferir a divisão das tarefas com os autores (não inferir contribuição de todos a partir de commits).
 - [ ] Confirmar a rubrica, limite de páginas e regra de declaração de IA fornecidos pelo professor.
 - [ ] Verificar referências bibliográficas, títulos, versões, datas de acesso e URLs.
-- [x] O PR #52 do Álvaro foi integrado: o artigo informa oito PDFs locais e 76 candidatos, preservando ressalva sobre ausência de auditoria dos 50 itens.
-- [ ] Incorporar avaliação de 50 questões somente após auditoria humana documentada; em caso contrário, conservar a lacuna.
+- [x] PRs #52, #72 e #77 integradas: artigo distingue oito documentos catalogados, 80 registros estruturados e auditoria com PDFs oficiais, sem afirmar cobertura completa do ENADE.
+- [x] PR #78 do Álvaro integrada: 50 questões objetivas revisadas segundo a planilha humana declarada, 25 por curso, com 44/50 (88%) integralmente corretas nos seis campos. Resultados e limitações incorporados ao artigo pela PR #77.
 - [ ] Conferir latências, unidades e metodologia nos respectivos logs do GitHub Actions.
 - [ ] Manter a ressalva de que o benchmark de cache alterou o termo das consultas entre cenários.
 - [ ] Manter Kerberos e segurança de produção explicitamente não implementados.
@@ -42,7 +42,9 @@ pdfinfo artigo_sbc_tp2.pdf | grep Pages
 ## Fontes das medições
 
 - Busca interdisciplinar com duas questões transcritas: https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46114404693
-- Cache e latências (30 consultas por cenário): https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46103160249
-- Consumer lag 80→0, 80 documentos em 6,332 segundos: https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46115937123
+- Cache e latências (30 consultas por cenário): https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46202793628
+- Consumer lag 80→0, 80 documentos sintéticos em 6,983 segundos (11,456 docs/s): https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46202793628
 
 **O material é um rascunho de editoração e não comprova conclusão das entregas finais.**
+
+**Última prévia técnica:** [PR #77](https://github.com/IgorMoraesTech/big-data-enade-grupo6/pull/77), [compilação SBC aprovada](https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46223782342), **7 páginas A4**, com revisão visual da prévia. Ainda não é prova de PDF final entregue ou submetido. Afiliações, contatos, divisão real de tarefas, revisão editorial #59, referências e declaração de IA continuam exigindo confirmação final.
