@@ -2,8 +2,6 @@ name: Auditoria de mídias ENADE oficiais (manual)
 
 on:
   workflow_dispatch:
-  push:
-    branches: [feat/tp2-08-auditoria-real-midias]
 
 jobs:
   official-media:
