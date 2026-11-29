@@ -116,28 +116,35 @@ def scan(pdf: Path, source_url: str = "", questions: list[Question] | None = Non
             # O mesmo objeto em duas regiões produz dois registros posicionais.
             try:
                 images = page.get_image_info(hashes=False, xrefs=False)
-                for img in images:
-                    width, height = img.get("width", 0), img.get("height", 0)
-                    if width < 16 or height < 16:  # descarta ícones minúsculos
-                        continue
-                    add("raster_image", img["bbox"],
-                        {"width_px": width, "height_px": height})
             except Exception as exc:
                 warnings.append(f"Página {page_num}: imagens não inspecionadas: {exc}")
+                images = []
+            for img in images:
+                width, height = img.get("width", 0), img.get("height", 0)
+                if width < 16 or height < 16:  # descarta ícones minúsculos
+                    continue
+                add("raster_image", img["bbox"],
+                    {"width_px": width, "height_px": height})
 
             # PyMuPDF detecta tabelas heurísticamente, inclusive desenhadas
             # com linhas vetoriais; células e retângulos exigem revisão.
             try:
                 found = page.find_tables()
-                for table in found.tables:
-                    extracted = table.extract()
-                    add("table_candidate", table.bbox, {
-                        "rows": len(extracted),
-                        "columns": len(extracted[0]) if extracted else 0,
-                        "markdown_candidate": _markdown(extracted),
-                    })
+                tables = list(found.tables)
             except Exception as exc:
                 warnings.append(f"Página {page_num}: tabelas não inspecionadas: {exc}")
+                tables = []
+            for table in tables:
+                try:
+                    extracted = table.extract()
+                except Exception as exc:
+                    warnings.append(f"Página {page_num}: células não lidas: {exc}")
+                    extracted = []
+                add("table_candidate", table.bbox, {
+                    "rows": len(extracted),
+                    "columns": len(extracted[0]) if extracted else 0,
+                    "markdown_candidate": _markdown(extracted),
+                })
 
             # Fórmulas em fontes matemáticas são apenas pistas: SEM LaTeX inventado.
             # Detecta caracteres/operadores frequentes; não valida significado.
