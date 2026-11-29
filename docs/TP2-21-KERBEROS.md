@@ -2,7 +2,7 @@
 
 ## Estado
 
-**Parcialmente implementado: configuração de CLIENTES, não autenticação mútua comprovada.** A implementação não modifica `docker-compose.yml` e o ambiente padrão continua **PLAINTEXT, privado e inseguro para produção**. O requisito RF22 de Kerberos entre os serviços **não está cumprido**.
+**RF22 parcialmente demonstrado: autenticação real entre um cliente e um broker Kafka em laboratório isolado.** O workflow [Kerberos GSSAPI #46230714093](https://github.com/IgorMoraesTech/big-data-enade-grupo6/actions/runs/46230714093) passou com ticket MIT Kerberos, rejeição de principal inválido e round-trip Kafka autenticado. A implementação **não modifica** o `docker-compose.yml` principal, que continua em PLAINTEXT; o **RF22 completo ainda não está cumprido**, porque faltam TLS, integração com API/consumidor e Elasticsearch.
 
 O arquivo `app/kafka_security.py` centraliza opções do `confluent_kafka` para produtor, consumidor, DLQ e scripts auxiliares. Todos os pontos principais de produção e consumo utilizam a mesma função, com configuração por ambiente, sem segredos no código. Os testes verificam somente montagem de opções, arquivos e falhas de configuração.
 
@@ -18,7 +18,7 @@ O arquivo `app/kafka_security.py` centraliza opções do `confluent_kafka` para 
 | `KAFKA_KERBEROS_KINIT_CMD` | Opcional: comando de aquisição/renovação do ticket pelo cliente librdkafka |
 | `KAFKA_SSL_CA_LOCATION` | Opcional: CA verificada do listener TLS |
 
-**Requisitos externos ainda não implementados:** servidor KDC, realm e DNS corretos; principals para broker e clientes; keytabs secretas entregues por volume/secret manager fora do Git; Kafka com listener SASL/GSSAPI e JAAS/Krb5; handshake Kerberos real; proteção TLS adequada; cliente de teste autenticando e falhando com credenciais inválidas. Sem esses itens, ativar `SASL_SSL` causará erro, **não habilitará Kerberos**.
+**Ainda não implementado no ambiente padrão:** KDC, realm e DNS para o pipeline principal; principals e keytabs de todos os serviços; Kafka principal com listener SASL/GSSAPI; conexão real de API/consumidor/Elasticsearch autenticados, além de proteção TLS. O KDC, as keytabs e o handshake Kafka foram demonstrados **somente no laboratório isolado**, portanto alterar isoladamente `KAFKA_SECURITY_PROTOCOL` no `.env` do Compose principal causará falha, **não habilitará Kerberos**.
 
 **Elasticsearch:** o realm nativo Kerberos do Elasticsearch pode exigir licença paga superior à Basic (conferir o contrato e a matriz de licenças da versão instalada antes de ativar). Portanto, a autenticação mútua Kafka–Elasticsearch/serviços não pode ser declarada implementada por essa mudança. Um proxy ou outro mecanismo não deve ser apresentado como equivalente sem autorização explícita do enunciado.
 
@@ -39,7 +39,7 @@ O teste cria keytabs **fictícias e inválidas criptograficamente** para verific
 - Não expor o Compose do laboratório ou as credenciais LDAP demonstrativas à internet.
 - Se o projeto não contar com licença/capacidade para cumprir o RF22, registrar a lacuna como não conformidade e seu impacto no relatório.
 
-**Próxima verificação necessária para fechar a issue #21:** levantar um broker SASL/GSSAPI e KDC efetivos num ambiente isolado, confirmar sucesso/negação do handshake e validar a parte aplicável ao Elasticsearch. Enquanto isso, manter a issue aberta.
+**Próxima verificação para fechar a issue #21:** estender a autenticação GSSAPI já comprovada no laboratório ao consumidor, produtor e broker **do fluxo principal**, configurar confidencialidade TLS, autenticar as integrações exigidas com Elasticsearch (respeitando licença e API) e demonstrar sucesso/negação no conjunto. Enquanto isso, manter a issue aberta.
 
 
 ## Laboratório real separado: MIT KDC → Kafka SASL/GSSAPI
