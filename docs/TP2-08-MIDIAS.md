@@ -124,3 +124,26 @@ A issue #8 continua aberta até que transcrições reais sejam confrontadas visu
 ### Primeiro caso real transcrito com limitação documentada
 
 O arquivo [`evidence/media_table_enfermagem_2023_p1.md`](../evidence/media_table_enfermagem_2023_p1.md) registra uma transcrição **manual** para Markdown da tabela de distribuição das questões na **página física 1** do PDF oficial de Enfermagem 2023. Foram conferidos visualmente os rótulos, valores e agrupamentos. Como a tabela usa células mescladas para 25% e 75%, os valores foram repetidos em cada linha na normalização Markdown; portanto não existe fidelidade visual plena. **Essa página é de instruções, não uma questão**, e o exemplo ainda não atravessou o portão automatizado de candidatos — não promove os 98 possíveis candidatos a tabela à condição de tabelas verificadas. Outros exemplos oficiais em questões (fórmulas/diagramas) continuam pendentes.
+
+
+## Conversão manual de gráfico real para Markdown — prova Enfermagem 2023, FG-03
+
+A página física **5** do PDF oficial de Enfermagem 2023 foi conferida visualmente com a questão objetiva 03 e seu gráfico de **percentual de vacinação em crianças menores de 1 ano, 2017–2021**. Os sete imunizantes, cinco anos, metas e 35 valores foram transcritos manualmente para uma tabela Markdown em [evidence/media_vacinacao_enfermagem_2023_q03.md](../evidence/media_vacinacao_enfermagem_2023_q03.md). Fonte original: https://riep.inep.gov.br/bitstreams/c54c9655-3ffe-4b4d-a5cc-dc02785b7af5/download#page=5; SHA-256 esperado do PDF: 41d267263ed395bda17ac07543fe54cb2a76dfbbdb3777f0da3d1a057176d0cc.
+
+O pós-processador **opcional** scripts/apply_curated_visual.py exige o PDF verdadeiro com hash correto, a URL institucional exata, curso/ano/seção/número/tipo corretos e página física 5. Somente então anexa a tabela ao campo context da questão 03 de Enfermagem. No caso específico documentado na auditoria manual de 50 questões, também remove do final da alternativa E os rótulos do gráfico incorporados após a frase de encerramento, rejeitando caudas que não pareçam conteúdo gráfico. Não modifica respostas, IDs, fontes, outras questões nem o extrator do Álvaro. O arquivo original permanece intacto.
+
+### Reprodução com o PDF real
+
+Com ambos os PDFs oficiais em data/raw e as dependências instaladas:
+
+    python -m scripts.verify_official_pipeline --output data/output/questoes_com_gabarito.jsonl --report data/output/auditoria_integracao_2023.json
+    python -m scripts.apply_curated_visual --input data/output/questoes_com_gabarito.jsonl --output data/output/questoes_com_grafico_validado.jsonl --pdf data/raw/2023_PV_enfermagem.pdf --report data/output/auditoria_midia_verificada.json
+    python -m pytest -q tests/test_apply_curated_visual.py
+
+Para publicar os JSONL gerados **no host** depois de subir o Compose, usar um bind mount somente do diretório de saída, pois o Dockerfile não inclui data/output:
+
+    docker compose run --rm -v "$PWD/data/output:/app/data/output:ro" api python -m scripts.produce data/output/questoes_com_grafico_validado.jsonl
+
+O workflow manual **Actions → Auditar pipeline oficial ENADE 2023 (manual)** também aplica esta única conversão após a verificação das 80 questões, e publica apenas relatórios JSON, sem publicar o texto integral das questões.
+
+**Escopo e limites:** este é um caso **manual** de tradução de gráfico de barras para tabela Markdown; não é OCR, LLM nem conversor generalizado de diagramas. O custo de LLM por execução é zero. A correspondência exata com a figura foi conferida para Enfermagem FG-03 apenas; não equivale à validação de outros gráficos ou dos 80 itens, nem altera retrospectivamente a taxa 44/50 da revisão original. A questão #8 continua aberta até existirem exemplos adicionais e validação de fórmulas/diagramas em situações representativas.

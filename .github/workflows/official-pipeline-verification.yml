@@ -46,11 +46,20 @@ jobs:
             --raw-dir data/raw \
             --output "$RUNNER_TEMP/questoes_com_gabarito.jsonl" \
             --report "$RUNNER_TEMP/auditoria_integracao_2023.json"
+      - name: Aplicar tabela manual da questão 03 de Enfermagem (RF04)
+        run: |
+          python -m scripts.apply_curated_visual \
+            --input "$RUNNER_TEMP/questoes_com_gabarito.jsonl" \
+            --output "$RUNNER_TEMP/questoes_com_grafico_validado.jsonl" \
+            --pdf data/raw/2023_PV_enfermagem.pdf \
+            --report "$RUNNER_TEMP/auditoria_midia_verificada.json"
       - name: Publicar relatório de auditoria (sem PDFs ou questões integrais)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: auditoria-integracao-oficial-2023
-          path: ${{ runner.temp }}/auditoria_integracao_2023.json
+          path: |
+            ${{ runner.temp }}/auditoria_integracao_2023.json
+            ${{ runner.temp }}/auditoria_midia_verificada.json
           if-no-files-found: warn
           retention-days: 7
