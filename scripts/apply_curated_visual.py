@@ -21,7 +21,10 @@ PROOF_URLS = {
     "https://download.inep.gov.br/enade/provas_e_gabaritos/2023_PV_enfermagem.pdf",
 }
 HEADING = "**Gráfico da questão 03"
-OPTION_E_END = re.compile(\n    r"conforme\\s+indicado\\s+no\\s+gr[áa]\\s*f[íi]\\s*co\\s*\\.",\n    re.IGNORECASE,\n)
+OPTION_E_END = re.compile(
+    r"conforme\s+indicado\s+no\s+gr[áa]\s*f\s*[íi]\s*co\s*\.",
+    re.IGNORECASE,
+)
 NOISE_MARKER = re.compile(
     r"meta\s+de\s+vacina|imunizante|BCG|tr[íi]plice|tetraviral|"
     r"poliomielite|febre\s+amarela|hepatite|(?:\d{2}[,.]\d{2})|(?:90|95)\s*%",
@@ -83,7 +86,10 @@ def apply(questions: list[Question], markdown: str) -> tuple[list[Question], dic
         original_e = question.alternatives.get("E", "")
         match = OPTION_E_END.search(original_e)
         if not match:
-            raise ValueError(\n                "Alternativa E sem fechamento reconhecível; manter texto intacto. "\n                f"Sufixo para diagnóstico: {original_e[-100:]!r}"\n            )
+            raise ValueError(
+                "Alternativa E sem fechamento reconhecível; manter texto intacto. "
+                f"Sufixo para diagnóstico: {original_e[-100:]!r}"
+            )
         extra = original_e[match.end():].strip()
         if extra and not NOISE_MARKER.search(extra):
             raise ValueError("Texto após E não se parece com o gráfico: preservar até revisão")
