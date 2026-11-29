@@ -57,6 +57,23 @@ def test_only_target_question_gets_table_and_spurious_option_e_tail_is_cleaned()
     assert updated[1] == nonmatching
 
 
+@pytest.mark.parametrize("ending", [
+    "gráfico.", "gráfi co.", "gráfi\nco.", "grá f i co.", "grafico.",
+])
+def test_recognizes_pdf_glyph_word_spacing_without_touching_other_answers(ending):
+    raw_e = ("A pandemia de Covid-19, ao ampliar a conscientização da população "
+             "sobre a necessidade de manter alto índice vacinal para evitar "
+             "o reaparecimento de doenças infectocontagiosas, contribuiu para "
+             "o aumento da cobertura vacinal contra outras doenças, conforme "
+             "indicado no " + ending + "\nMeta de vacinação\nBCG 90%")
+    q = question(alternative=raw_e)
+    fixed, report = media.apply([q], markdown())
+    assert fixed[0].alternatives["E"] == raw_e.split("\nMeta de vacinação")[0]
+    assert fixed[0].alternatives["A"] == q.alternatives["A"]
+    assert fixed[0].statement == q.statement
+    assert report["fragmento_grafico_removido_de_alternativa_e"]
+
+
 def test_running_twice_is_idempotent_and_preserves_other_fields():
     initial, _ = media.apply([question()], markdown())
     repeated, result = media.apply(initial, markdown())
