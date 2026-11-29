@@ -15,6 +15,7 @@ def make_pdf(path):
     image = fitz.Pixmap(fitz.csRGB, fitz.IRect(0, 0, 50, 50), False)
     image.clear_with(0x3567AC)
     page.insert_image(fitz.Rect(75, 110, 195, 230), pixmap=image)
+    page.insert_image(fitz.Rect(220, 120, 280, 180), pixmap=image)
     # Bloco matemático é apenas candidato textual.
     page.insert_text((75, 260), "x + y " + chr(0x2265) + " 0")
     # Tabela desenhada com traços e texto; find_tables heurístico.
