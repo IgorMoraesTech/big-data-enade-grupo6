@@ -6,14 +6,14 @@
 
 Este artigo reúne resultados com evidência rastreável (Kafka/Elasticsearch, Redis, LDAP e busca com duas questões transcritas de 2023) e mantém explícitos os limites da avaliação.
 
-O workflow `.github/workflows/sbc-article.yml` compila o artigo com `sbc-template.sty` obtido do servidor institucional de modelo SBC em `www.sbgames.org`, verifica o limite de 12 páginas e disponibiliza um **PDF de prévia** como artefato temporário do GitHub Actions. Mesmo com sucesso na compilação, autores, resultados pendentes e apresentação gráfica continuam sujeitos à revisão.
+O workflow `.github/workflows/sbc-article.yml` compila o artigo usando `docs/sbc-template.sty` versionado a partir do pacote SBC fornecido ao grupo, verifica o limite de 12 páginas e disponibiliza um **PDF de prévia** como artefato temporário do GitHub Actions. Isso elimina a dependência da disponibilidade de um download externo do estilo durante a compilação. Mesmo com sucesso na compilação, autores, resultados pendentes e apresentação gráfica continuam sujeitos à revisão.
 
-**Não é a entrega final.** Não declarar o documento como PDF padrão SBC antes de compilar com o estilo oficial, revisar o conteúdo e conferir a paginação.
+**Não é a entrega final.** Não declarar o documento como PDF padrão SBC antes de compilar e revisar visualmente com o estilo SBC, revisar o conteúdo e conferir a paginação.
 
 ## Como gerar o PDF
 
-1. Obter o pacote **oficial** de modelos de artigos da Sociedade Brasileira de Computação (SBC), conforme indicação da disciplina.
-2. Colocar o arquivo `sbc-template.sty` (e dependências exigidas pelo modelo oficial) no diretório de compilação. Este repositório não inclui um estilo inventado.
+1. Utilizar o arquivo `docs/sbc-template.sty` incluído no repositório, baseado no pacote SBC fornecido ao grupo. **Não substituir o artigo** pelo exemplo `sbc-template.tex` do pacote.
+2. Manter o estilo no mesmo diretório de `artigo_sbc_tp2.tex`. O compilador utiliza essa cópia local, sem baixar dependência do modelo em runtime.
 3. Compilar duas vezes para atualizar as referências:
 
 ```bash
