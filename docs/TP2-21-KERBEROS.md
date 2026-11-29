@@ -40,3 +40,18 @@ O teste cria keytabs **fictícias e inválidas criptograficamente** para verific
 - Se o projeto não contar com licença/capacidade para cumprir o RF22, registrar a lacuna como não conformidade e seu impacto no relatório.
 
 **Próxima verificação necessária para fechar a issue #21:** levantar um broker SASL/GSSAPI e KDC efetivos num ambiente isolado, confirmar sucesso/negação do handshake e validar a parte aplicável ao Elasticsearch. Enquanto isso, manter a issue aberta.
+
+
+## Laboratório real separado: MIT KDC → Kafka SASL/GSSAPI
+
+Uma configuração adicional **opcional**, em `docker-compose.kerberos.yml`, prepara um KDC MIT e um broker Apache Kafka 3.9.1 com listener **SASL_PLAINTEXT + GSSAPI**. O cliente em `scripts/smoke_kerberos_gssapi.py` obtém um ticket real via `kinit -k`, confirma que um principal inexistente é rejeitado e envia/consome uma mensagem sintética pelo Kafka autenticado. O workflow `.github/workflows/kerberos-lab.yml` verifica esse circuito na CI; a configuração principal `docker-compose.yml` permanece intocada.
+
+Executar separadamente:
+
+    docker compose -f docker-compose.kerberos.yml up --build -d kdc kafka-lab
+    docker compose -f docker-compose.kerberos.yml run --build --rm kerberos-client
+    docker compose -f docker-compose.kerberos.yml down -v --remove-orphans
+
+**As credenciais não são versionadas.** O KDC gera uma senha mestra aleatória e principals/keytabs no primeiro início; os arquivos sensíveis ficam em volumes Docker separados e são destruídos com `down -v`. Keytabs de broker e cliente não são compartilhados entre si. Nenhuma porta do laboratório é publicada no host. Os arquivos `krb5.conf`, `kdc.conf` e JAAS são configurações sem credenciais.
+
+**Não equivale ao RF22 completo:** SASL_PLAINTEXT autentica, mas **não criptografa o tráfego**; ainda faltam TLS (`SASL_SSL`), identidades e autenticação mutual entre API/consumidor/Elasticsearch no pipeline principal, e autorização conforme a licença do Elasticsearch. Não expor o laboratório à internet. A issue #21 só deve fechar após demonstrar a integração do conjunto exigido e autenticação negativa, não simplesmente por sucesso do ensaio Kafka.
